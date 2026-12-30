@@ -15,7 +15,7 @@ end; $$;
 create or replace function public.lockin_join_duel(p_code text,p_name text) returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_room uuid; v_token uuid:=gen_random_uuid();
 begin
- select id into v_room from lockin_duel_rooms where invite_code=upper(trim(p_code));
+ select id into v_room from lockin_duel_rooms where invite_code=upper(trim(p_code)) for update;
  if v_room is null then raise exception 'Invite link is invalid or the room no longer exists'; end if;
  if (select count(*) from lockin_duel_players where room_id=v_room) >= 2 then raise exception 'This Duel room already has two players'; end if;
  insert into lockin_duel_players(room_id,player_token,display_name) values(v_room,v_token,left(coalesce(nullif(trim(p_name),''),'Player'),32));

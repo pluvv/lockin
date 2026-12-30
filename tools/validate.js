@@ -40,6 +40,12 @@ for (const source of inlineScripts) new vm.Script(source, { filename: "66days.ht
 console.log("66-day tracker validation passed: required controls and inline JavaScript syntax.");
 if (!habitHtml.includes("QuotaExceededError") || !habitHtml.includes("Browser storage is full") || !habitHtml.includes("if(!save())")) throw new Error("66-day tracker storage failure handling or rollback missing");
 console.log("66-day tracker resilience passed: storage failures are surfaced and unsaved changes are rolled back.");
+const cloudSync = fs.readFileSync("cloud-sync.js", "utf8");
+new vm.Script(cloudSync, { filename: "cloud-sync.js" });
+for (const marker of ["auth/v1/otp", "auth/v1/verify", "lockin_user_data", "cloud-restore", "cloud-upload", "LockinApplyCloudData"]) if (!cloudSync.includes(marker)) throw new Error("Account sync feature missing: " + marker);
+if (!duelSql.includes("create table if not exists public.lockin_user_data") || !duelSql.includes("auth.uid() = user_id")) throw new Error("Account data table or per-user RLS policies missing");
+if (!html.includes("cloud-sync.js")) throw new Error("Account sync script is not loaded");
+console.log("Account sync validation passed: email OTP flow, cloud restore/upload, RLS policy and client syntax.");
 const liveDuel = fs.readFileSync("live-duel.js", "utf8");
 const supabaseConfig = fs.readFileSync("supabase-config.js", "utf8");
 const duelSql = fs.readFileSync("supabase/lockin-duel.sql", "utf8");

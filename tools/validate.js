@@ -54,6 +54,6 @@ console.log("Live Duel validation passed: client/config syntax, all RPC function
 for (const page of ["privacy.html", "terms.html"]) if (!fs.existsSync(page)) throw new Error("Commercial beta disclosure page missing: " + page);
 if (!html.includes('href="privacy.html"') || !html.includes('href="terms.html"')) throw new Error("Privacy/terms links missing from app footer");
 console.log("Trust validation passed: privacy and terms pages are present and linked.");
-if (!app.includes("QuotaExceededError") || !css.includes(":focus-visible") || !css.includes("@media(max-width:680px)")) throw new Error("Usability safeguards missing: storage quota, keyboard focus or mobile layout");
+if (!js.includes("QuotaExceededError") || !css.includes(":focus-visible") || !css.includes("@media(max-width:680px)")) throw new Error("Usability safeguards missing: storage quota, keyboard focus or mobile layout");
 if (html.includes("SNAPSHOT MODE")) throw new Error("Outdated Duel mode label remains");
 console.log("Usability validation passed: local storage failure handling, keyboard focus and mobile layout.");

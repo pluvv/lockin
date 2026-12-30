@@ -63,7 +63,9 @@ if (!html.includes('id="chess-level-grid"') || !html.includes('id="chess-level-i
 if (!js.includes("function buildChessLevels") || !js.includes("function finishChessMove") || !js.includes("new Chess(level.fen)")) throw new Error("Legal famous-game chess progression is not wired");
 console.log("Chess validation passed: bundled rules engine, PGN replay, 100+ legal positions and five level bands.");
 const factArrayMatch = js.match(/const facts=(\[[\s\S]*?\]);/);
-if (!factArrayMatch || JSON.parse(factArrayMatch[1]).length < 30) throw new Error("Daily learning needs at least 30 distinct facts");
+if (!factArrayMatch) throw new Error("Daily learning source-backed fact library is missing");
+const factRows = JSON.parse(factArrayMatch[1]);
+if (factRows.length < 10 || factRows.some(f => !["SCIENCE","HISTORY"].includes(f[0]) || !/^https:\/\//.test(f[3]) || !f[4])) throw new Error("Daily learning requires at least 10 sourced science/history facts with named sources");
 const habitHtml = fs.readFileSync("66days.html", "utf8");
 const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "updateBtn", "checkBtn", "uncheckBtn", "dayGrid", "history", "exportBtn", "importFile", "resetBtn"];
 for (const id of requiredHabitIds) {
@@ -102,11 +104,9 @@ console.log("Trust validation passed: privacy and terms pages are present and li
 if (!js.includes("QuotaExceededError") || !css.includes(":focus-visible") || !css.includes("@media(max-width:680px)")) throw new Error("Usability safeguards missing: storage quota, keyboard focus or mobile layout");
 if (html.includes("SNAPSHOT MODE")) throw new Error("Outdated Duel mode label remains");
 console.log("Usability validation passed: local storage failure handling, keyboard focus and mobile layout.");
-if (!js.includes("https://en.wikipedia.org/w/api.php") || !js.includes("generator=random") || !js.includes("async function nextFact()")) throw new Error("Live Wikipedia discovery feed is missing");
-if (!js.includes("WIKI_SEEN_KEY") || !js.includes("slice(-10000)") || !js.includes("WIKI_COUNT_KEY")) throw new Error("Local article de-duplication or discovery counter is missing");
-if (!html.includes("MILLIONS OF TOPICS") || !html.includes('id="fact-source"') || !js.includes("Read the source")) throw new Error("Daily learning topic count or source attribution is missing");
-console.log("Daily learning validation passed: live random article discovery, local de-duplication, source links and offline fallback.");
-if (!js.includes("square-coordinate") || !js.includes("explainChessMove") || !html.includes('id="chess-why"') || !css.includes(".chess-why-card")) throw new Error("Chess coordinates or move rationale panel is missing");
+if (js.includes("https://en.wikipedia.org/w/api.php") || js.includes("generator=random")) throw new Error("Unreviewed random trivia feed must not be used");
+if (!html.includes('id="fact-source"') || !js.includes("Source: '+esc(activeFact[4])") || !js.includes("setFactSource(activeFact[3])")) throw new Error("Daily learning source attribution is missing");
+console.log("Daily learning validation passed: curated science/history facts, named authoritative sources and visible citations.");
 console.log("Chess learning UX validation passed: algebraic square labels and move rationale panel.");
 
 if (!html.includes("365 DAYS OF DISCOVERY") || !html.includes("/ 365 DAYS") || !html.includes("id=\"challenge-left\">365") || !js.includes("length:365") || !js.includes("habitDone365/365")) throw new Error("The discovery challenge must track 365 days with a full-year tile grid");

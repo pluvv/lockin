@@ -135,6 +135,7 @@ const readme = fs.readFileSync("README.md", "utf8");
 if (!readme.includes("10 curated science and history facts") || readme.includes("random English Wikipedia")) throw new Error("README must accurately describe the curated facts feed");
 console.log("Release-hardening validation passed: cloud sync race protection, expired Duel cleanup and current product documentation.");
 if (!js.includes("function normalizeData(raw)") || !js.includes("clean.tasks=Array.isArray(src.tasks)") || !js.includes("clean.chessCompleted=Array.isArray(src.chessCompleted)")) throw new Error("Persisted local and cloud data must be schema-normalized before rendering");
+if (!js.includes('priority:["Important","Normal","Flexible"].includes(t.priority)?t.priority:"Normal"')) throw new Error("Task priority normalization must preserve the planner option values");
 if (!js.includes('/^\\d{4}-\\d{2}-\\d{2}$/') || js.includes('/^\\\\d{4}')) throw new Error("Date normalization must preserve valid ISO habit dates instead of stripping history");
 if (!js.includes("file.size>25*1024*1024") || !js.includes("pdf.numPages>300")) throw new Error("PDF Book Lab must enforce browser memory limits");
 console.log("Robustness validation passed: corrupted/legacy data normalization and bounded PDF processing.");

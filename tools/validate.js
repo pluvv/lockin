@@ -32,7 +32,7 @@ const vm = require("node:vm");
 const habitHtml = fs.readFileSync("66days.html", "utf8");
 const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "updateBtn", "checkBtn", "uncheckBtn", "dayGrid", "history", "exportBtn", "importFile", "resetBtn"];
 for (const id of requiredHabitIds) {
-  if (!new RegExp('\\\\bid=["\\\\']' + id + '["\\\\']').test(habitHtml)) throw new Error("66-day tracker missing control: " + id);
+  if (!habitHtml.includes('id="' + id + '"')) throw new Error("66-day tracker missing control: " + id);
 }
 const inlineScripts = [...habitHtml.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
 if (!inlineScripts.length) throw new Error("66-day tracker inline application script missing");

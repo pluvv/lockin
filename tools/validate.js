@@ -42,7 +42,7 @@ if (!habitHtml.includes("QuotaExceededError") || !habitHtml.includes("Browser st
 console.log("66-day tracker resilience passed: storage failures are surfaced and unsaved changes are rolled back.");
 const cloudSync = fs.readFileSync("cloud-sync.js", "utf8");
 new vm.Script(cloudSync, { filename: "cloud-sync.js" });
-for (const marker of ["auth/v1/otp", "auth/v1/verify", "lockin_user_data", "cloud-restore", "cloud-upload", "LockinApplyCloudData"]) if (!cloudSync.includes(marker)) throw new Error("Account sync feature missing: " + marker);
+for (const marker of ['authRequest("otp")', 'authRequest("verify")', "lockin_user_data", "cloud-restore", "cloud-upload", "LockinApplyCloudData"]) if (!cloudSync.includes(marker)) throw new Error("Account sync feature missing: " + marker);
 if (!duelSql.includes("create table if not exists public.lockin_user_data") || !duelSql.includes("auth.uid() = user_id")) throw new Error("Account data table or per-user RLS policies missing");
 if (!html.includes("cloud-sync.js")) throw new Error("Account sync script is not loaded");
 console.log("Account sync validation passed: email OTP flow, cloud restore/upload, RLS policy and client syntax.");

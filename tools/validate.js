@@ -42,6 +42,7 @@ if (!habitHtml.includes("QuotaExceededError") || !habitHtml.includes("Browser st
 console.log("66-day tracker resilience passed: storage failures are surfaced and unsaved changes are rolled back.");
 const cloudSync = fs.readFileSync("cloud-sync.js", "utf8");
 new vm.Script(cloudSync, { filename: "cloud-sync.js" });
+const duelSql = fs.readFileSync("supabase/lockin-duel.sql", "utf8");
 for (const marker of ['authRequest("otp")', 'authRequest("verify")', "lockin_user_data", "cloud-restore", "cloud-upload", "LockinApplyCloudData"]) if (!cloudSync.includes(marker)) throw new Error("Account sync feature missing: " + marker);
 if (!duelSql.includes("create table if not exists public.lockin_user_data") || !duelSql.includes("auth.uid() = user_id")) throw new Error("Account data table or per-user RLS policies missing");
 if (!html.includes("cloud-sync.js")) throw new Error("Account sync script is not loaded");
@@ -49,7 +50,6 @@ console.log("Account sync validation passed: email OTP flow, cloud restore/uploa
 if (!habitHtml.includes("LockinCloud?.schedule") || !cloudSync.includes("habit66:localHabit66()") || !cloudSync.includes("map(({photo,...task})=>task)")) throw new Error("66-day cloud sync or local-only photo protection missing");
 const liveDuel = fs.readFileSync("live-duel.js", "utf8");
 const supabaseConfig = fs.readFileSync("supabase-config.js", "utf8");
-const duelSql = fs.readFileSync("supabase/lockin-duel.sql", "utf8");
 new vm.Script(liveDuel, { filename: "live-duel.js" });
 new vm.Script(supabaseConfig, { filename: "supabase-config.js" });
 for (const rpc of ["lockin_create_duel", "lockin_join_duel", "lockin_update_duel", "lockin_read_duel"]) {

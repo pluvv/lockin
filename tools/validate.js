@@ -49,4 +49,5 @@ for (const rpc of ["lockin_create_duel", "lockin_join_duel", "lockin_update_duel
 }
 if (!liveDuel.includes('searchParams.get("duel")')) throw new Error("Invite-link handling missing");
 if (!duelSql.includes("already has two players")) throw new Error("Live Duel two-player limit missing");
+for (const rpc of ["lockin_rate_friend", "lockin_read_daily_ratings"]) if (!duelSql.includes("function public." + rpc) || !liveDuel.includes(rpc)) throw new Error("Shared daily rating RPC missing: " + rpc);
 console.log("Live Duel validation passed: client/config syntax, all RPC functions and invite-link handling.");

@@ -220,7 +220,8 @@ async function initChessCourse(){
  $("#chess-level-grid").onclick=e=>{const btn=e.target.closest("[data-chess-level]");if(btn)loadChessLevel(Number(btn.dataset.chessLevel))};
  $("#chess-level-go").onclick=()=>loadChessLevel(Number($("#chess-level-input").value));
  $("#chess-level-input").onkeydown=e=>{if(e.key==="Enter")loadChessLevel(Number(e.target.value))};
- $("#chess-hint").onclick=()=>{if(!chessLevels.length||chessSolved)return;const l=chessLevels[chessLevelNumber-1];chessHintUsed=true;setChessMessage("Hint: look closely at the piece on "+l.from.toUpperCase()+". Checks and captures deserve priority.");};
+ $("#chess-hint").onclick=()=>{if(!chessLevels.length||chessSolved)return;const l=chessLevels[chessLevelNumber-1];chessHintUsed=true;chessSelected=l.from;drawChessBoard();setChessMessage("Hint: the correct piece is on "+l.from.toUpperCase()+". Its legal destination is highlighted.");};
+ $("#chess-show-solution").onclick=()=>{if(!chessLevels.length||chessSolved)return;const l=chessLevels[chessLevelNumber-1];const move=chessGame.moves({verbose:true}).find(m=>m.from===l.from&&m.to===l.to&&(m.promotion||"")===l.promotion);if(!move){setChessMessage("The recorded move is not legal in this loaded position. Reset this level and try again.");return}finishChessMove(move);setChessMessage("Solution: "+l.san+". The correct move is now shown on the board.");};
  $("#chess-restart").onclick=()=>loadChessLevel(chessLevelNumber);
  $("#chess-next").onclick=()=>{if(chessSolved&&chessLevelNumber<100)loadChessLevel(chessLevelNumber+1)};
  $("#chess-practice-start").onclick=()=>startChessPractice("start");

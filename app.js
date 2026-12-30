@@ -28,9 +28,9 @@ $("#export-btn").onclick=exportData;$("#share-export").onclick=exportData;$("#im
 let chessLevels=[],chessLevelNumber=1,chessGame=null,chessSelected=null,chessSolved=false,chessHintUsed=false;
 const chessGlyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const chessBands=[{min:1,max:20,label:"Levels 1–20 · Opening ideas"},{min:21,max:40,label:"Levels 21–40 · Development"},{min:41,max:60,label:"Levels 41–60 · Tactics"},{min:61,max:80,label:"Levels 61–80 · Combinations"},{min:81,max:100,label:"Levels 81–100 · Master positions"}];
-function pgnTag(chunk,name){const m=chunk.match(new RegExp("^\\["+name+"\\s+\\"([^\\"]*)\\"\\]","m"));return m?m[1]:""}
+function pgnTag(chunk,name){const m=chunk.match(new RegExp('^\\['+name+'\\s+"([^"]*)"\\]','m'));return m?m[1]:""}
 function buildChessLevels(pgn){
- const chunks=pgn.trim().split(/(?=^\\[Event )/m),candidates=[];
+ const chunks=pgn.trim().split(/(?=^\[Event )/m),candidates=[];
  for(const chunk of chunks){
   if(!chunk.trim())continue;
   const game=new Chess();

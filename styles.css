@@ -62,3 +62,5 @@
   .sidebar .nav-link span{font-size:8px}
   .main{padding-left:11px;padding-right:11px}
 }
+
+.partner-mark-panel{margin-top:16px}.assessment-controls{display:grid;gap:13px;margin-top:14px}.assessment-controls label{display:grid;gap:8px}.assessment-controls input[type=range]{width:100%;accent-color:var(--green)}.assessment-controls label strong{color:var(--green);font-size:15px}.assessment-controls textarea{min-height:82px}.partner-mark-panel [hidden]{display:none!important}

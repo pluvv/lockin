@@ -119,3 +119,8 @@ if (!html.includes('data-view="year"') || !html.includes('id="view-year"') || !h
 if (!js.includes("length:30") || !js.includes("habitDone30") || !css.includes("#challenge-dots.dots{display:grid") || !css.includes("grid-template-columns:repeat(10,10px)")) throw new Error("Overview must show exactly 30 compact daily tiles");
 if (!css.includes("#habit-calendar.calendar-grid{display:grid") || !css.includes("grid-auto-columns:16px")) throw new Error("365 days view must use larger GitHub-style contribution tiles");
 console.log("Navigation and contribution grid validation passed: 30 overview tiles, separate 365-day tab, larger yearly squares.");
+
+if (!html.includes("data:image/webp;base64,") || !html.includes("class=\"brand-mark brand-logo\"")) throw new Error("The original logo must be embedded directly so it renders without an SVG image decoder");
+if (!html.includes('id="chess-show-solution"') || !js.includes('$("#chess-show-solution").onclick') || !js.includes("chessSelected=l.from")) throw new Error("Chess hint and show-solution controls are missing");
+if (!html.includes("Free play · any legal move") || !css.includes(".square.legal-target{box-shadow")) throw new Error("Free play mode or visible legal move highlights are missing");
+console.log("Chess interaction and embedded logo checks passed.");

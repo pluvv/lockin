@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate application JavaScript
         run: node --check app.js
+      - name: Validate app wiring and mobile navigation
+        run: node tools/validate.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

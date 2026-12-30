@@ -28,17 +28,18 @@ if (!css.includes(".sidebar nav") || !css.includes("overflow-x:auto")) {
 }
 console.log("Lockin validation passed: JavaScript syntax, unique IDs, all tab targets, app selectors, click delegation and mobile navigation.");
 
+const vm = require("node:vm");
 const chessEngine = fs.readFileSync("chess-engine.js", "utf8");
 new vm.Script(chessEngine, { filename: "chess-engine.js" });
 const chessContext = { exports: {} };
 vm.runInNewContext(chessEngine, chessContext);
-const Chess = chessContext.exports.Chess;
-if (typeof Chess !== "function") throw new Error("Chess rules engine did not export Chess");
+const ChessEngineCtor = chessContext.exports.Chess;
+if (typeof ChessEngineCtor !== "function") throw new Error("Chess rules engine did not export Chess");
 const pgn = fs.readFileSync("chess-games.pgn", "utf8");
 const games = pgn.trim().split(/(?=^\\[Event )/m);
 const chessCandidates = [];
 for (const chunk of games) {
-  const game = new Chess();
+  const game = new ChessEngineCtor();
   try { if (!game.load_pgn(chunk, { sloppy: true })) continue; } catch { continue; }
   const moves = game.history({ verbose: true });
   if (moves.length < 12) continue;
@@ -56,9 +57,6 @@ for (const [min, max] of [[8,16],[17,26],[27,40],[41,60],[61,1000]]) {
 if (!html.includes('id="chess-level-grid"') || !html.includes('id="chess-level-input"') || !html.includes('id="chess-next"')) throw new Error("100-level chess controls are missing");
 if (!js.includes("function buildChessLevels") || !js.includes("function finishChessMove") || !js.includes("new Chess(level.fen)")) throw new Error("Legal famous-game chess progression is not wired");
 console.log("Chess validation passed: bundled rules engine, PGN replay, 100+ legal positions and five level bands.");
-
-
-const vm = require("node:vm");
 const habitHtml = fs.readFileSync("66days.html", "utf8");
 const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "updateBtn", "checkBtn", "uncheckBtn", "dayGrid", "history", "exportBtn", "importFile", "resetBtn"];
 for (const id of requiredHabitIds) {

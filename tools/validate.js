@@ -43,13 +43,16 @@ for (const chunk of games) {
   try { if (!game.load_pgn(chunk, { sloppy: true })) continue; } catch { continue; }
   const moves = game.history({ verbose: true });
   if (moves.length < 12) continue;
-  const startFen = (chunk.match(/^\\[FEN "([^"]*)"\\]/m) || [])[1];
+  const fenLine = chunk.split(/\r?\n/).find(line => line.startsWith('[FEN "'));
+  const startFen = fenLine ? fenLine.slice(6, -2) : "";
   const replay = new ChessEngineCtor();
   if (startFen && !replay.load(startFen)) throw new Error("Invalid FEN in chess game source");
+  const eventLine = chunk.split(/\r?\n/).find(line => line.startsWith('[Event "'));
+  const eventName = eventLine ? eventLine.slice(8, -2) : "unknown game";
   for (let ply = 8; ply < moves.length - 1; ply++) {
     const move = moves[ply];
     chessCandidates.push({ ply, fen: replay.fen(), move });
-    if (!replay.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) })) throw new Error("Illegal historical move while building chess levels: " + (chunk.match(/^\\[Event "([^"]*)"/m) || [])[1] + " ply " + ply + " " + move.san);
+    if (!replay.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) })) throw new Error("Illegal historical move while building chess levels: " + eventName + " ply " + ply + " " + move.san);
   }
 }
 if (chessCandidates.length < 100) throw new Error("Fewer than 100 legal famous-game positions found: " + chessCandidates.length);

@@ -2,7 +2,7 @@
 "use strict";
 const cfg=window.LOCKIN_SUPABASE, $=s=>document.querySelector(s);
 if(!cfg)return;
-const base=cfg.url.replace(/\\/$/,"")+"/rest/v1/rpc/", key=cfg.publishableKey, store="lockin-live-duel-v1";
+const base=(cfg.url.endsWith("/")?cfg.url.slice(0,-1):cfg.url)+"/rest/v1/rpc/", key=cfg.publishableKey, store="lockin-live-duel-v1";
 let room=null,busy=false,timer=null;
 const current=()=>{try{const d=JSON.parse(localStorage.getItem("lockin-v1")||"{}"),t=Array.isArray(d.tasks)?d.tasks:[],done=t.filter(x=>x.done).length,habit=Array.isArray(d.habitDays)&&d.habitDays.includes(new Date().toISOString().slice(0,10));return{name:String(d.profile?.name||"Player").slice(0,32),score:t.length?Math.round(done/t.length*85+(habit?15:0)):(habit?15:0),done,total:t.length}}catch{return{name:"Player",score:0,done:0,total:0}}};
 async function rpc(fn,args){const r=await fetch(base+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify(args)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||d.details||"Supabase error "+r.status);return d}

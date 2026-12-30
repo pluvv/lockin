@@ -138,3 +138,6 @@
 #habit-calendar.calendar-grid span{width:100%;min-width:0;aspect-ratio:1;height:auto;border-radius:2px}
 #habit-calendar.calendar-grid span.calendar-empty{visibility:hidden}
 .brand-logo{display:block;width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #a97832;box-shadow:0 0 16px #d99a3b35}
+
+/* Chess coordinates and move rationale */
+.square{overflow:hidden}.square-coordinate{position:absolute;top:3px;left:4px;font:700 clamp(7px,.75vw,10px) "DM Sans",sans-serif;line-height:1;color:#172319;opacity:.68;pointer-events:none;text-transform:lowercase}.square.dark .square-coordinate{color:#f1f5e9}.square-coordinate{z-index:1}.chess-why-card{margin-top:18px;padding:14px 15px;background:#101812;border:1px solid #354638;border-radius:12px;border-bottom:3px solid var(--green)}.chess-why-card p{margin:8px 0 7px;color:#c1cec3;font-size:12px;line-height:1.7}.chess-why-card small{display:block;color:#819084;font-size:9px;line-height:1.5}

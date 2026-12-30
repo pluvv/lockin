@@ -108,3 +108,8 @@ if (!html.includes("MILLIONS OF TOPICS") || !html.includes('id="fact-source"') |
 console.log("Daily learning validation passed: live random article discovery, local de-duplication, source links and offline fallback.");
 if (!js.includes("square-coordinate") || !js.includes("explainChessMove") || !html.includes('id="chess-why"') || !css.includes(".chess-why-card")) throw new Error("Chess coordinates or move rationale panel is missing");
 console.log("Chess learning UX validation passed: algebraic square labels and move rationale panel.");
+
+if (!html.includes("365 DAYS OF DISCOVERY") || !html.includes("/ 365 DAYS") || !html.includes("id=\"challenge-left\">365") || !js.includes("length:365") || !js.includes("habitDone365/365")) throw new Error("The discovery challenge must track 365 days with a full-year tile grid");
+for (const id of ["chess-practice-start","chess-opening-select","chess-opening-load","chess-practice-exit","chess-replay-start","chess-replay-prev","chess-replay-next","chess-replay-exit","chess-practice-history"]) if (!html.includes("id=\""+id+"\"")) throw new Error("Chess learning control missing: "+id);
+if (!html.includes("chess-foundation-grid") || !js.includes("function startChessPractice") || !js.includes("function startChessReplay")) throw new Error("Beginner chess path, opening explorer or famous-game replay is missing");
+console.log("365-day discovery and chess academy validation passed.");

@@ -40,6 +40,7 @@ for (const source of inlineScripts) new vm.Script(source, { filename: "66days.ht
 console.log("66-day tracker validation passed: required controls and inline JavaScript syntax.");
 if (!habitHtml.includes("QuotaExceededError") || !habitHtml.includes("Browser storage is full") || !habitHtml.includes("if(!save())")) throw new Error("66-day tracker storage failure handling or rollback missing");
 console.log("66-day tracker resilience passed: storage failures are surfaced and unsaved changes are rolled back.");
+if (!habitHtml.includes("LockinCloud?.schedule") || !cloudSync.includes("habit66:localHabit66()") || !cloudSync.includes("map(({photo,...task})=>task)")) throw new Error("66-day cloud sync or local-only photo protection missing");
 const cloudSync = fs.readFileSync("cloud-sync.js", "utf8");
 new vm.Script(cloudSync, { filename: "cloud-sync.js" });
 for (const marker of ['authRequest("otp")', 'authRequest("verify")', "lockin_user_data", "cloud-restore", "cloud-upload", "LockinApplyCloudData"]) if (!cloudSync.includes(marker)) throw new Error("Account sync feature missing: " + marker);

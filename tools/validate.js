@@ -124,3 +124,7 @@ if (!html.includes("data:image/webp;base64,") || !html.includes("class=\"brand-m
 if (!html.includes('id="chess-show-solution"') || !js.includes('$("#chess-show-solution").onclick') || !js.includes("chessSelected=l.from")) throw new Error("Chess hint and show-solution controls are missing");
 if (!html.includes("Free play · any legal move") || !css.includes(".square.legal-target{box-shadow")) throw new Error("Free play mode or visible legal move highlights are missing");
 console.log("Chess interaction and embedded logo checks passed.");
+
+if (!cloudSync.includes("async function deleteCloudBackup()") || !cloudSync.includes('id="cloud-delete-backup"')) throw new Error("User-accessible cloud backup deletion is missing");
+if (!duelSql.includes("expires_at") || !duelSql.includes("This Duel room has expired") || !duelSql.includes("Invalid progress values")) throw new Error("Friend Duel expiry and input validation safeguards are missing");
+console.log("Data control and Duel lifecycle hardening checks passed.");

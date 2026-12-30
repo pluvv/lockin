@@ -1,19 +1,21 @@
 # Lockin
 
-A shared productivity challenge for two friends: daily plans, accountability, habit streaks, XP, reflections, a knowledge corner, beginner chess practice and a PDF Book Lab.
+## Live friend Duel setup
 
-## Features
-- Daily planner, completion tracking, XP and a 30-day habit challenge.
-- Daily reflection and productivity score.
-- Read-only friend comparison through exported/imported JSON snapshots.
-- Daily learning facts and beginner chess practice.
-- **Book Lab:** upload a text-based PDF, extract its pages locally in the browser, read it in four-page sections, view candidate key takeaways with page references, and search the extracted text with questions. PDF files are not sent to a server.
+The live Duel uses Supabase RPC functions. The website uses only the Supabase publishable key; never put a secret key in browser code.
 
-## Book Lab limitations
-Book Lab currently uses browser-side PDF text extraction and keyword-based passage ranking. It does not yet use an AI model to interpret the entire book, infer themes, or generate expert summaries. Scanned/image-only PDFs need OCR and are not supported in this version. The PDF is held in browser memory for the current session and is not uploaded or saved as a permanent library.
+1. In Supabase, open **SQL Editor → New query**.
+2. Copy and run the complete SQL in [supabase/lockin-duel.sql](supabase/lockin-duel.sql).
+3. Reload the Lockin site and open **Friend duel**.
+4. Choose **Create invite link** and send it to your friend. They open it and click **Join room**.
+5. Both devices publish their current score and refresh the room every five seconds.
 
-## Data and privacy
-Open `index.html` in a modern browser. Planner and profile data are stored locally in browser storage; use Export/Import to exchange read-only progress snapshots. Real-time sync, authentication, AI review and real-money payments are not included in this static starter.
+Invite links act as bearer invitations: anyone who receives the link can join. Scores are self-reported from each browser, suitable for friendly accountability rather than high-stakes competition. Each device stores its own membership token locally.
+
+## Existing features
+
+Daily planner, completion tracking, XP, 30-day challenge, reflections, daily learning, beginner chess, PDF Book Lab and 66-day habit tracker. Planner/profile data remain local to each browser; the live Duel shares display name and score/task counts with room members.
 
 ## Deploy
-Enable GitHub Pages in Settings → Pages and choose GitHub Actions as the source.
+
+GitHub Pages uses the repository's existing workflow. Enable GitHub Pages in Settings → Pages and choose GitHub Actions as the source.

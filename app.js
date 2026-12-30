@@ -25,10 +25,128 @@ async function refreshSharedDailyRatings(){const api=window.LockinLiveDuel;if(!a
 $("#save-habit").onclick=()=>{data.habit=$("#habit-input").value.trim();data.why=$("#habit-why").value.trim();if(save())toast("Your commitment is saved.")};$("#mark-habit").onclick=()=>{if(!data.habit){toast("Choose a habit first.");return}if(!data.habitDays.includes(today())){data.habitDays.push(today());data.xp+=15;if(save())toast("Habit complete · +15 XP");else{data.habitDays.pop();data.xp-=15;render()}}else toast("Already checked in today.")};
 $("#save-profile").onclick=()=>{const previousProfile=data.profile;data.profile={name:$("#profile-name").value.trim()||"Player one",friend:$("#profile-friend").value.trim()||"Your friend",focus:$("#profile-focus").value,intention:$("#profile-intention").value};if(save())toast("Profile updated.");else data.profile=previousProfile};
 $("#export-btn").onclick=exportData;$("#share-export").onclick=exportData;$("#import-file").onchange=e=>importFriend(e.target.files[0]);$("#friend-import").onchange=e=>importFriend(e.target.files[0]);$("#assessment-import").onchange=e=>{let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let f=JSON.parse(reader.result);if(f.app!=="Lockin"||!Array.isArray(f.tasks)||typeof f.score!=="number")throw Error();data.assessmentTarget={name:f.name||"Friend"};$("#assessment-target-label").textContent="Ready to mark: "+data.assessmentTarget.name;$("#assessment-controls").hidden=false;toast("Snapshot ready for assessment.")}catch{toast("Choose a valid Lockin snapshot.")}};reader.readAsText(file)};$("#partner-review-import").onchange=e=>importFriend(e.target.files[0]);$("#partner-rating").oninput=e=>$("#partner-rating-value").textContent=e.target.value;$("#export-assessment").onclick=exportAssessment;$("#new-fact").onclick=nextFact;$("#learn-next").onclick=nextFact;$("#battle-import").onchange=async e=>{let files=Array.from(e.target.files||[]);let added=0;for(const file of files){try{let f=JSON.parse(await file.text());if(f.app!=="Lockin"||typeof f.score!=="number"||!Array.isArray(f.tasks))continue;let name=String(f.name||file.name.replace(/\.json$/i,"Friend")).slice(0,32);battlePlayers=battlePlayers.filter(p=>p.name.toLowerCase()!==name.toLowerCase());battlePlayers.push({name,score:Math.max(0,Math.min(100,Math.round(f.score))),done:Number(f.done)||0,total:Number(f.total)||f.tasks.length,source:file.name});added++}catch{}}renderBattle();$("#battle-status").textContent=added?added+" player snapshot(s) added. Share more files to grow the arena.":"No valid Lockin snapshots found. Ask players to export their progress first.";e.target.value=""};$("#battle-clear").onclick=()=>{battlePlayers=[];renderBattle();$("#battle-status").textContent="Round cleared. Add player snapshots to start again."};
-const initial=["♜","♞","♝","♛","♚","♝","♞","♜"],pawn="♟";let board=[],selected=null;function resetBoard(){board=Array(64).fill("");initial.forEach((p,i)=>{board[i]=p;board[56+i]=({"♜":"♖","♞":"♘","♝":"♗","♛":"♕","♚":"♔"}[p])});for(let i=8;i<16;i++)board[i]=pawn;for(let i=48;i<56;i++)board[i]="♙";selected=null;drawBoard();$("#chess-message").textContent="Select a piece, then select a destination square. This is a learning board, not a full chess engine."}
-function drawBoard(){let b=$("#chessboard");b.innerHTML=board.map((p,i)=>'<div class="square '+((Math.floor(i/8)+i%8)%2?"dark":"light")+(selected===i?" selected":"")+'" data-square="'+i+'">'+p+'</div>').join("")}
-$("#chessboard").onclick=e=>{let sq=e.target.closest("[data-square]");if(!sq)return;let i=Number(sq.dataset.square);if(selected===null){if(board[i]){selected=i;drawBoard();$("#chess-message").textContent="Piece selected. Choose a destination square to move it for practice."}return}if(i===selected){selected=null;drawBoard();return}board[i]=board[selected];board[selected]="";selected=null;drawBoard();$("#chess-message").textContent="Practice move made. This board doesn't enforce check, checkmate or legal move rules yet."};$("#reset-board").onclick=resetBoard;
-render();resetBoard();
+let chessLevels=[],chessLevelNumber=1,chessGame=null,chessSelected=null,chessSolved=false,chessHintUsed=false;
+const chessGlyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+const chessBands=[{min:1,max:20,label:"Levels 1–20 · Opening ideas"},{min:21,max:40,label:"Levels 21–40 · Development"},{min:41,max:60,label:"Levels 41–60 · Tactics"},{min:61,max:80,label:"Levels 61–80 · Combinations"},{min:81,max:100,label:"Levels 81–100 · Master positions"}];
+function pgnTag(chunk,name){const m=chunk.match(new RegExp("^\\["+name+"\\s+\\"([^\\"]*)\\"\\]","m"));return m?m[1]:""}
+function buildChessLevels(pgn){
+ const chunks=pgn.trim().split(/(?=^\\[Event )/m),candidates=[];
+ for(const chunk of chunks){
+  if(!chunk.trim())continue;
+  const game=new Chess();
+  try{if(!game.load_pgn(chunk,{sloppy:true}))continue}catch{continue}
+  const moves=game.history({verbose:true});
+  if(moves.length<12)continue;
+  const startFen=pgnTag(chunk,"FEN");
+  const replay=new Chess();
+  if(startFen&&!replay.load(startFen))continue;
+  const white=pgnTag(chunk,"White")||"White",black=pgnTag(chunk,"Black")||"Black";
+  const year=(pgnTag(chunk,"Date")||"").slice(0,4);
+  const nickname=pgnTag(chunk,"Nickname");
+  const event=pgnTag(chunk,"Event")||"Classic game";
+  for(let ply=8;ply<moves.length-1;ply++){
+   const move=moves[ply],fen=replay.fen();
+   if(ply>=8){
+    candidates.push({fen,from:move.from,to:move.to,promotion:move.promotion||"",san:move.san,color:move.color,ply,moveNumber:Math.floor(ply/2)+1,white,black,year,title:nickname||event,event});
+   }
+   try{replay.move({from:move.from,to:move.to,promotion:move.promotion||"q"})}catch{break}
+  }
+ }
+ if(candidates.length<100)throw Error("The classic-game library did not provide 100 legal positions.");
+ const ranges=[[8,16],[17,26],[27,40],[41,60],[61,1000]],selected=[];
+ for(const [min,max] of ranges){
+  const group=candidates.filter(x=>x.ply>=min&&x.ply<=max);
+  if(!group.length)throw Error("Not enough positions for all five difficulty bands.");
+  for(let i=0;i<20;i++)selected.push(group[Math.floor(i*(group.length-1)/19)]);
+ }
+ return selected;
+}
+function completedChessLevels(){return Array.isArray(data.chessCompleted)?data.chessCompleted:[]}
+function renderChessProgress(){
+ const done=completedChessLevels().length;
+ $("#chess-progress").textContent=done+" / 100 solved";
+ $("#chess-progress-fill").style.width=(done)+"%";
+ $("#chess-level-grid").innerHTML=chessLevels.map((level,i)=>{const n=i+1,complete=completedChessLevels().includes(n);return '<button type="button" class="chess-level-button '+(complete?"completed ":"")+(n===chessLevelNumber?"current":"")+'" data-chess-level="'+n+'" aria-label="Level '+n+(complete?", completed":"")+'">'+n+'</button>'}).join("");
+}
+function setChessMessage(message){const el=$("#chess-message");if(el)el.textContent=message}
+function drawChessBoard(){
+ if(!chessGame)return;
+ const squares=chessGame.board(),moves=chessSelected?chessGame.moves({square:chessSelected,verbose:true}):[],targets=new Set(moves.map(m=>m.to));
+ const html=[];
+ for(let r=0;r<8;r++)for(let file=0;file<8;file++){
+  const piece=squares[r][file],name="abcdefgh"[file]+(8-r),dark=(r+file)%2===1;
+  const glyph=piece?chessGlyph[piece.color+piece.type]:"";
+  const classes=["square",dark?"dark":"light",chessSelected===name?"selected":"",targets.has(name)?"legal-target":""].filter(Boolean).join(" ");
+  html.push('<div class="'+classes+'" data-square="'+name+'" role="button" tabindex="0" aria-label="'+name+(piece?", "+(piece.color==="w"?"White ":"Black ")+piece.type:"")+'">'+glyph+'</div>');
+ }
+ $("#chessboard").innerHTML=html.join("");
+ $("#chess-turn").textContent=chessGame.turn()==="w"?"WHITE TO MOVE":"BLACK TO MOVE";
+}
+function loadChessLevel(number){
+ if(!chessLevels.length)return;
+ chessLevelNumber=Math.max(1,Math.min(100,Math.round(Number(number)||1)));
+ const level=chessLevels[chessLevelNumber-1];
+ data.chessLevel=chessLevelNumber;
+ chessGame=new Chess(level.fen);chessSelected=null;chessSolved=false;chessHintUsed=false;
+ $("#chess-level-input").value=chessLevelNumber;
+ $("#chess-level-label").textContent="LEVEL "+chessLevelNumber+" / 100";
+ $("#chess-game-title").textContent=level.title;
+ $("#chess-players").textContent=level.white+" vs "+level.black;
+ $("#chess-year").textContent=level.year||"Unknown";
+ $("#chess-move-number").textContent=level.moveNumber;
+ $("#chess-level-band").textContent=chessBands.find(x=>chessLevelNumber>=x.min&&chessLevelNumber<=x.max).label;
+ $("#chess-focus").textContent="Find the historical move";
+ $("#chess-explanation").textContent="This is a real position from "+level.event+". Play the move recorded in the original game. Look for checks, captures and threats before moving.";
+ $("#chess-next").disabled=true;$("#chess-next").textContent=chessLevelNumber===100?"Course complete":"Next level →";
+ const wasDone=completedChessLevels().includes(chessLevelNumber);
+ setChessMessage(wasDone?"Previously solved. Replay the historical move, or choose another level.":"Your move: find the continuation played in the original game.");
+ drawChessBoard();renderChessProgress();
+}
+function finishChessMove(move){
+ const level=chessLevels[chessLevelNumber-1];
+ const correct=move.from===level.from&&move.to===level.to&&(move.promotion||"")===level.promotion;
+ if(!correct){setChessMessage("That move is legal, but it is not the move played in the original game. Try again, or use Hint.");return}
+ chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+ chessSolved=true;chessSelected=null;
+ if(!completedChessLevels().includes(chessLevelNumber))data.chessCompleted=[...completedChessLevels(),chessLevelNumber].sort((a,b)=>a-b);
+ data.chessLevel=chessLevelNumber;
+ const saved=save();
+ if(!saved){chessGame.undo();chessSolved=false;setChessMessage("Your browser could not save this result. Free some storage and try again.");drawChessBoard();return}
+ $("#chess-focus").textContent="Correct — "+level.san;
+ $("#chess-explanation").textContent="That was the historical move in "+level.title+". The position comes from move "+level.moveNumber+" of "+level.white+" vs "+level.black+".";
+ setChessMessage("Excellent. You found the move from the original game.");
+ $("#chess-next").disabled=chessLevelNumber===100;
+ drawChessBoard();renderChessProgress();
+}
+function handleChessSquare(square){
+ if(!chessGame||chessSolved)return;
+ const piece=chessGame.get(square);
+ if(chessSelected){
+  const move=chessGame.moves({square:chessSelected,verbose:true}).find(m=>m.to===square);
+  if(move){finishChessMove(move);return}
+ }
+ if(piece&&piece.color===chessGame.turn()){chessSelected=square;drawChessBoard();setChessMessage("Selected "+square.toUpperCase()+". Choose a highlighted legal destination.");return}
+ chessSelected=null;drawChessBoard();setChessMessage("Choose a piece belonging to the side to move, then a highlighted destination.");
+}
+async function initChessCourse(){
+ $("#chessboard").onclick=e=>{const sq=e.target.closest("[data-square]");if(sq)handleChessSquare(sq.dataset.square)};
+ $("#chessboard").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-square]")){e.preventDefault();handleChessSquare(e.target.dataset.square)}};
+ $("#chess-level-grid").onclick=e=>{const btn=e.target.closest("[data-chess-level]");if(btn)loadChessLevel(Number(btn.dataset.chessLevel))};
+ $("#chess-level-go").onclick=()=>loadChessLevel(Number($("#chess-level-input").value));
+ $("#chess-level-input").onkeydown=e=>{if(e.key==="Enter")loadChessLevel(Number(e.target.value))};
+ $("#chess-hint").onclick=()=>{if(!chessLevels.length||chessSolved)return;const l=chessLevels[chessLevelNumber-1];chessHintUsed=true;setChessMessage("Hint: look closely at the piece on "+l.from.toUpperCase()+". Checks and captures deserve priority.");};
+ $("#chess-restart").onclick=()=>loadChessLevel(chessLevelNumber);
+ $("#chess-next").onclick=()=>{if(chessSolved&&chessLevelNumber<100)loadChessLevel(chessLevelNumber+1)};
+ try{
+  if(typeof Chess!=="function")throw Error("The chess rules engine did not load. Refresh the page and try again.");
+  const response=await fetch("chess-games.pgn?v=1");
+  if(!response.ok)throw Error("The famous-game library could not be downloaded.");
+  chessLevels=buildChessLevels(await response.text());
+  const requested=Number(data.chessLevel)||1;
+  loadChessLevel(requested);
+ }catch(error){setChessMessage(error.message||"Chess levels could not be loaded.");$("#chess-game-title").textContent="Chess course unavailable";}
+}
+render();showFact();initChessCourse();
 
 // PDF Book Lab: extraction and study tools run in the browser; no file is uploaded.
 let bookState={title:"",pages:[],sections:[],index:0};

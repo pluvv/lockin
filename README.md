@@ -15,7 +15,7 @@ The optional account feature uses Supabase email one-time codes. It backs up pla
 
 The personal data table has row-level security policies that restrict each authenticated account to its own row. The browser uses only the Supabase publishable key; never put a Supabase secret or service-role key in client code.
 
-## Live Friend Duel setup
+## Chess course\n\nThe Chess corner contains 100 selectable levels. Each level loads a legal position from a historical game and asks you to play the next recorded move. Progress is saved with your Lockin app data. Game scores are sourced from the CC0 Fischer PGN collection; the bundled chess.js v0.10.3 rules engine retains its upstream BSD-2-Clause license header. See `CHESS-CREDITS.txt`.\n\n## Live Friend Duel setup
 
 1. Run the same complete SQL file above; it also creates the live Duel RPC functions and shared daily-rating table.
 2. Reload Lockin and open **Friend duel**.
@@ -29,7 +29,7 @@ Invite links act as bearer invitations: anyone who receives the link can attempt
 - Daily planner, task completion, XP and reflections.
 - 30-day commitment and 66-day habit tracker.
 - Live two-player Friend Duel with daily shared ratings.
-- Snapshot Battle Royale, daily learning, beginner chess and PDF Book Lab.
+- Snapshot Battle Royale, a non-repeating daily fact library, a 100-level legal chess course built from famous game positions, and PDF Book Lab.
 - Personal app data can be backed up through an email-code account.
 - Planner photos remain local to the browser and are not included in cloud sync.
 - PDF text extraction runs in the browser; scanned-image PDFs are not supported by the current Book Lab.

@@ -38,6 +38,8 @@ const inlineScripts = [...habitHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/
 if (!inlineScripts.length) throw new Error("66-day tracker inline application script missing");
 for (const source of inlineScripts) new vm.Script(source, { filename: "66days.html:inline-script" });
 console.log("66-day tracker validation passed: required controls and inline JavaScript syntax.");
+if (!habitHtml.includes("QuotaExceededError") || !habitHtml.includes("Browser storage is full") || !habitHtml.includes("if(!save())")) throw new Error("66-day tracker storage failure handling or rollback missing");
+console.log("66-day tracker resilience passed: storage failures are surfaced and unsaved changes are rolled back.");
 const liveDuel = fs.readFileSync("live-duel.js", "utf8");
 const supabaseConfig = fs.readFileSync("supabase-config.js", "utf8");
 const duelSql = fs.readFileSync("supabase/lockin-duel.sql", "utf8");

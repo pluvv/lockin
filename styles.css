@@ -131,3 +131,10 @@
 #habit-calendar.calendar-grid{width:100%;max-width:100%;grid-template-columns:repeat(53,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:unset;gap:clamp(2px,.35vw,4px);overflow:visible;padding:12px 0 16px;justify-content:stretch;}
 #habit-calendar.calendar-grid span{width:100%;min-width:0;aspect-ratio:1;height:auto;border-radius:2px;}
 #habit-calendar.calendar-grid span.calendar-empty{visibility:hidden;}
+
+
+/* Show every one of the 365 daily activity tiles at once. */
+#habit-calendar.calendar-grid{width:100%;max-width:100%;box-sizing:border-box;grid-template-columns:repeat(53,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:unset;gap:clamp(1px,.28vw,4px);overflow:visible;padding:12px 0 16px;justify-content:stretch}
+#habit-calendar.calendar-grid span{width:100%;min-width:0;aspect-ratio:1;height:auto;border-radius:2px}
+#habit-calendar.calendar-grid span.calendar-empty{visibility:hidden}
+.brand-logo{display:block;width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #a97832;box-shadow:0 0 16px #d99a3b35}

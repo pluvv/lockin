@@ -163,3 +163,15 @@
  #habit-calendar.calendar-grid{grid-template-rows:repeat(7,13px);grid-auto-columns:13px;gap:3px}
  #habit-calendar.calendar-grid span{width:13px;height:13px;min-width:13px}
 }
+
+/* Chess interaction clarity and visible brand mark */
+.brand-logo{width:46px;height:46px;min-width:46px;object-fit:contain;background:#050706;border:1px solid #66736b;border-radius:50%;padding:2px;opacity:1;visibility:visible;flex-shrink:0}
+.chessboard{width:min(100%,520px);min-width:280px;touch-action:manipulation;user-select:none}
+.square{display:grid;place-items:center;position:relative;isolation:isolate;min-width:0;min-height:0;touch-action:manipulation}
+.square>span:not(.square-coordinate){position:relative;z-index:2;line-height:1}
+.square.legal-target{box-shadow:inset 0 0 0 4px #1a9b5c;background-image:radial-gradient(circle at center,#1a9b5c55 0 20%,transparent 22%)}
+.square.selected{outline:4px solid #ffd34e;outline-offset:-4px;z-index:3}
+.square-coordinate{z-index:4;font-size:clamp(8px,1vw,11px);text-shadow:0 1px 2px #0008}
+.chess-controls button{min-height:42px;opacity:1}.chess-controls button:disabled{opacity:.72;filter:saturate(.7);cursor:not-allowed}
+#chess-show-solution{border-color:#b88c3c;color:#f1d18a}
+@media(max-width:680px){.chessboard{width:min(100%,calc(100vw - 48px));min-width:0}.square{font-size:clamp(25px,8vw,42px)}}

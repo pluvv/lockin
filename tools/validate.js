@@ -109,7 +109,7 @@ if (!html.includes('id="fact-source"') || !js.includes("Source: '+esc(activeFact
 console.log("Daily learning validation passed: curated science/history facts, named authoritative sources and visible citations.");
 console.log("Chess learning UX validation passed: algebraic square labels and move rationale panel.");
 
-if (!html.includes("365 DAYS OF DISCOVERY") || !html.includes("/ 365 DAYS") || !html.includes("id=\"challenge-left\">365") || !js.includes("length:365") || !js.includes("habitDone365/365")) throw new Error("The discovery challenge must track 365 days with a full-year tile grid");
+if (!html.includes('data-view="year"') || !html.includes('id="view-year"') || !html.includes('id="habit-calendar"') || !js.includes("length:365") || !js.includes("habitDone365")) throw new Error("The dedicated 365-day history tab must render and count the full year");
 for (const id of ["chess-practice-start","chess-opening-select","chess-opening-load","chess-practice-exit","chess-replay-start","chess-replay-prev","chess-replay-next","chess-replay-exit","chess-practice-history"]) if (!html.includes("id=\""+id+"\"")) throw new Error("Chess learning control missing: "+id);
 if (!html.includes("chess-foundation-grid") || !js.includes("function startChessPractice") || !js.includes("function startChessReplay")) throw new Error("Beginner chess path, opening explorer or famous-game replay is missing");
 console.log("365-day discovery and chess academy validation passed.");

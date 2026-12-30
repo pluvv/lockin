@@ -128,3 +128,8 @@ console.log("Chess interaction and embedded logo checks passed.");
 if (!cloudSync.includes("async function deleteCloudBackup()") || !cloudSync.includes('id="cloud-delete-backup"')) throw new Error("User-accessible cloud backup deletion is missing");
 if (!duelSql.includes("expires_at") || !duelSql.includes("This Duel room has expired") || !duelSql.includes("Invalid progress values")) throw new Error("Friend Duel expiry and input validation safeguards are missing");
 console.log("Data control and Duel lifecycle hardening checks passed.");
+if (!cloudSync.includes("syncInFlight") || !cloudSync.includes("Local edits were made during sync")) throw new Error("Cloud sync must serialize requests and avoid overwriting edits made during an in-flight request");
+if (!liveDuel.includes("room has expired") || !liveDuel.includes("localStorage.removeItem(store)")) throw new Error("Expired Friend Duel sessions must stop polling and clear stale local room credentials");
+const readme = fs.readFileSync("README.md", "utf8");
+if (!readme.includes("10 curated science and history facts") || readme.includes("random English Wikipedia")) throw new Error("README must accurately describe the curated facts feed");
+console.log("Release-hardening validation passed: cloud sync race protection, expired Duel cleanup and current product documentation.");

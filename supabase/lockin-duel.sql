@@ -85,6 +85,7 @@ create or replace function public.lockin_read_daily_ratings(
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_me uuid;
 begin
+  if not exists(select 1 from public.lockin_duel_rooms where id=p_room and expires_at>now()) then raise exception 'This Duel room has expired'; end if;
   select id into v_me from lockin_duel_players where room_id=p_room and player_token=p_token;
   if v_me is null then raise exception 'This device is not a member of that room'; end if;
   if p_day < current_date - 1 or p_day > current_date + 1 then raise exception 'Rating date is outside the allowed window'; end if;

@@ -83,10 +83,29 @@ function drawChessBoard(){
   const piece=squares[r][file],name="abcdefgh"[file]+(8-r),dark=(r+file)%2===1;
   const glyph=piece?chessGlyph[piece.color+piece.type]:"";
   const classes=["square",dark?"dark":"light",chessSelected===name?"selected":"",targets.has(name)?"legal-target":""].filter(Boolean).join(" ");
-  html.push('<div class="'+classes+'" data-square="'+name+'" role="button" tabindex="0" aria-label="'+name+(piece?", "+(piece.color==="w"?"White ":"Black ")+piece.type:"")+'">'+glyph+'</div>');
+  html.push('<div class="'+classes+'" data-square="'+name+'" role="button" tabindex="0" aria-label="'+name+(piece?", "+(piece.color==="w"?"White ":"Black ")+piece.type:"")+'"><span class="square-coordinate">'+name+'</span>'+glyph+'</div>');
  }
  $("#chessboard").innerHTML=html.join("");
  $("#chess-turn").textContent=chessGame.turn()==="w"?"WHITE TO MOVE":"BLACK TO MOVE";
+}
+function explainChessMove(level){
+ const game=new Chess(level.fen);
+ const move=game.moves({verbose:true}).find(m=>m.from===level.from&&m.to===level.to&&(m.promotion||"")===level.promotion);
+ if(!move)return "The recorded move is legal in the source game, but its tactical explanation is not available for this position.";
+ const pieceNames={p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen",k:"king"};
+ const parts=[];
+ if(move.san.includes("#"))parts.push("It delivers checkmate, ending the game immediately.");
+ else if(move.san.includes("+"))parts.push("It gives check, forcing the opponent to respond to the king threat.");
+ if(move.captured)parts.push("It captures the opponent’s "+pieceNames[move.captured]+", winning material.");
+ if(move.flags.includes("k")||move.flags.includes("q"))parts.push("It castles, moving the king toward safety while bringing the rook into play.");
+ if(move.promotion)parts.push("It promotes the pawn to a "+pieceNames[move.promotion]+", creating a much stronger piece.");
+ if(move.piece!=="p"&&((move.color==="w"&&Number(move.from[1])===1)||(move.color==="b"&&Number(move.from[1])===8)))parts.push("It develops the "+pieceNames[move.piece]+" from its starting square and activates a piece that was not yet participating.");
+ if(["d4","e4","d5","e5"].includes(move.to))parts.push("It occupies a central square, helping control key routes for the other pieces.");
+ if(!parts.length)parts.push("The move improves the piece’s placement and supports the plan visible in this position.");
+ const after=new Chess(level.fen);after.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
+ const replies=after.moves().length;
+ if(!after.isCheck()&&replies===0)parts.push("The opponent has no legal reply; the position is terminal.");
+ return parts.join(" ");
 }
 function loadChessLevel(number){
  if(!chessLevels.length)return;
@@ -104,7 +123,7 @@ function loadChessLevel(number){
  $("#chess-move-number").textContent=level.moveNumber;
  $("#chess-level-band").textContent=chessBands.find(x=>chessLevelNumber>=x.min&&chessLevelNumber<=x.max).label;
  $("#chess-focus").textContent="Find the historical move";
- $("#chess-explanation").textContent="This is a real position from "+level.event+". Play the move recorded in the original game. Look for checks, captures and threats before moving.";
+ $("#chess-explanation").textContent="This is a real position from "+level.event+". Play the move recorded in the original game. Look for checks, captures and threats before moving.";$("#chess-why").textContent=explainChessMove(level);
  $("#chess-next").disabled=true;$("#chess-next").textContent=chessLevelNumber===100?"Course complete":"Next level →";
  const wasDone=completedChessLevels().includes(chessLevelNumber);
  setChessMessage(wasDone?"Previously solved. Replay the historical move, or choose another level.":"Your move: find the continuation played in the original game.");
@@ -121,7 +140,7 @@ function finishChessMove(move){
  const saved=save();
  if(!saved){chessGame.undo();chessSolved=false;setChessMessage("Your browser could not save this result. Free some storage and try again.");drawChessBoard();return}
  $("#chess-focus").textContent="Correct — "+level.san;
- $("#chess-explanation").textContent="That was the historical move in "+level.title+". The position comes from move "+level.moveNumber+" of "+level.white+" vs "+level.black+".";
+ $("#chess-explanation").textContent="That was the historical move in "+level.title+". The position comes from move "+level.moveNumber+" of "+level.white+" vs "+level.black+".";$("#chess-why").textContent=explainChessMove(level);
  setChessMessage("Excellent. You found the move from the original game.");
  $("#chess-next").disabled=chessLevelNumber===100;
  drawChessBoard();renderChessProgress();

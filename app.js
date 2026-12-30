@@ -26,7 +26,8 @@ const initial=["♜","♞","♝","♛","♚","♝","♞","♜"],pawn="♟";let b
 function drawBoard(){let b=$("#chessboard");b.innerHTML=board.map((p,i)=>'<div class="square '+((Math.floor(i/8)+i%8)%2?"dark":"light")+(selected===i?" selected":"")+'" data-square="'+i+'">'+p+'</div>').join("")}
 $("#chessboard").onclick=e=>{let sq=e.target.closest("[data-square]");if(!sq)return;let i=Number(sq.dataset.square);if(selected===null){if(board[i]){selected=i;drawBoard();$("#chess-message").textContent="Piece selected. Choose a destination square to move it for practice."}return}if(i===selected){selected=null;drawBoard();return}board[i]=board[selected];board[selected]="";selected=null;drawBoard();$("#chess-message").textContent="Practice move made. This board doesn't enforce check, checkmate or legal move rules yet."};$("#reset-board").onclick=resetBoard;
 render();resetBoard();
-\n// PDF Book Lab: extraction and study tools run in the browser; no file is uploaded.
+
+// PDF Book Lab: extraction and study tools run in the browser; no file is uploaded.
 let bookState={title:"",pages:[],sections:[],index:0};
 const bookEsc=esc;
 function bookSentences(text){return text.replace(/\s+/g," ").split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/).map(s=>s.trim()).filter(s=>s.length>55&&s.length<420)}

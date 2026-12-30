@@ -34,7 +34,7 @@ const today=()=>iso(new Date());
 let state=null, selectedDay=0;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return null;const x=JSON.parse(raw);return valid(x)?x:null}catch{return null}}
 function valid(x){return !!x&&typeof x.name==='string'&&['build','quit'].includes(x.mode)&&/^\d{4}-\d\d-\d\d$/.test(x.start)&&x.logs&&typeof x.logs==='object'}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveStatus').textContent='Saved on this device.';return true}catch(err){console.error('Lockin 66 could not save',err);$('saveStatus').textContent=err?.name==='QuotaExceededError'?'Browser storage is full. Export a backup and free space before continuing.':'Could not save this check-in. Check browser storage settings.';return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveStatus').textContent='Saved on this device.';try{window.parent?.LockinCloud?.markLocal();window.parent?.LockinCloud?.schedule()}catch{}return true}catch(err){console.error('Lockin 66 could not save',err);$('saveStatus').textContent=err?.name==='QuotaExceededError'?'Browser storage is full. Export a backup and free space before continuing.':'Could not save this check-in. Check browser storage settings.';return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dayIndex(date){return Math.floor((parseDate(date)-parseDate(state.start))/86400000)}
 function currentDay(){return Math.max(0,Math.min(66,dayIndex(today())+1))}

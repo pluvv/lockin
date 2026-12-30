@@ -47,6 +47,7 @@ for (const marker of ['authRequest("otp",', 'authRequest("verify",', "lockin_use
 if (!duelSql.includes("create table if not exists public.lockin_user_data") || !duelSql.includes("auth.uid() = user_id")) throw new Error("Account data table or per-user RLS policies missing");
 if (!html.includes("cloud-sync.js")) throw new Error("Account sync script is not loaded");
 console.log("Account sync validation passed: email OTP flow, cloud restore/upload, RLS policy and client syntax.");
+if (!cloudSync.includes("function stampKey()") || !cloudSync.includes("session?.user?.id")) throw new Error("Cloud conflict timestamps are not isolated per account");
 if (!habitHtml.includes("LockinCloud?.schedule") || !habitHtml.includes("function reset()") || !cloudSync.includes("habit66:localHabit66()") || !cloudSync.includes("map(({photo,...task})=>task)") || !cloudSync.includes("removeItem(\"lockin_66_day_tracker_v1\")")) throw new Error("66-day cloud sync, reset propagation or local-only photo protection missing");
 const liveDuel = fs.readFileSync("live-duel.js", "utf8");
 const supabaseConfig = fs.readFileSync("supabase-config.js", "utf8");

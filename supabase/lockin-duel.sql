@@ -17,6 +17,7 @@ declare v_room uuid; v_token uuid:=gen_random_uuid();
 begin
  select id into v_room from lockin_duel_rooms where invite_code=upper(trim(p_code));
  if v_room is null then raise exception 'Invite link is invalid or the room no longer exists'; end if;
+ if (select count(*) from lockin_duel_players where room_id=v_room) >= 2 then raise exception 'This Duel room already has two players'; end if;
  insert into lockin_duel_players(room_id,player_token,display_name) values(v_room,v_token,left(coalesce(nullif(trim(p_name),''),'Player'),32));
  return jsonb_build_object('room_id',v_room,'player_token',v_token);
 end; $$;

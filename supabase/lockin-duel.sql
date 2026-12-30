@@ -105,3 +105,33 @@ revoke all on function public.lockin_rate_friend(uuid,uuid,integer,text,date) fr
 revoke all on function public.lockin_read_daily_ratings(uuid,uuid,date) from public;
 grant execute on function public.lockin_rate_friend(uuid,uuid,integer,text,date) to anon,authenticated;
 grant execute on function public.lockin_read_daily_ratings(uuid,uuid,date) to anon,authenticated;
+
+
+-- Optional account-backed personal backup and cross-device sync.
+-- RLS ensures each authenticated user can access only their own row.
+create table if not exists public.lockin_user_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  constraint lockin_user_data_object check (jsonb_typeof(data) = 'object')
+);
+alter table public.lockin_user_data enable row level security;
+revoke all on public.lockin_user_data from anon;
+grant select, insert, update, delete on public.lockin_user_data to authenticated;
+drop policy if exists "Users can read their own Lockin data" on public.lockin_user_data;
+create policy "Users can read their own Lockin data"
+  on public.lockin_user_data for select to authenticated
+  using (auth.uid() = user_id);
+drop policy if exists "Users can insert their own Lockin data" on public.lockin_user_data;
+create policy "Users can insert their own Lockin data"
+  on public.lockin_user_data for insert to authenticated
+  with check (auth.uid() = user_id);
+drop policy if exists "Users can update their own Lockin data" on public.lockin_user_data;
+create policy "Users can update their own Lockin data"
+  on public.lockin_user_data for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+drop policy if exists "Users can delete their own Lockin data" on public.lockin_user_data;
+create policy "Users can delete their own Lockin data"
+  on public.lockin_user_data for delete to authenticated
+  using (auth.uid() = user_id);

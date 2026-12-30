@@ -39,3 +39,69 @@ grant execute on function public.lockin_create_duel(text) to anon,authenticated;
 grant execute on function public.lockin_join_duel(text,text) to anon,authenticated;
 grant execute on function public.lockin_update_duel(uuid,uuid,text,integer,integer,integer) to anon,authenticated;
 grant execute on function public.lockin_read_duel(uuid,uuid) to anon,authenticated;
+
+
+-- Shared daily friend ratings. A room member can rate only the other member.
+create table if not exists public.lockin_duel_daily_ratings (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid not null references public.lockin_duel_rooms(id) on delete cascade,
+  rater_id uuid not null references public.lockin_duel_players(id) on delete cascade,
+  target_id uuid not null references public.lockin_duel_players(id) on delete cascade,
+  rating_date date not null,
+  rating integer not null check (rating between 1 and 10),
+  feedback text not null default '' check (char_length(feedback) <= 500),
+  updated_at timestamptz not null default now(),
+  unique (rater_id, target_id, rating_date),
+  check (rater_id <> target_id)
+);
+create index if not exists lockin_duel_daily_ratings_room_date_idx
+  on public.lockin_duel_daily_ratings(room_id, rating_date);
+alter table public.lockin_duel_daily_ratings enable row level security;
+revoke all on public.lockin_duel_daily_ratings from anon, authenticated;
+
+create or replace function public.lockin_rate_friend(
+  p_room uuid, p_token uuid, p_rating integer, p_feedback text, p_day date
+) returns boolean
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare v_rater uuid; v_target uuid; v_count integer;
+begin
+  if p_rating < 1 or p_rating > 10 then raise exception 'Rating must be between 1 and 10'; end if;
+  if p_day < current_date - 1 or p_day > current_date + 1 then raise exception 'Rating date is outside the allowed window'; end if;
+  select id into v_rater from lockin_duel_players where room_id=p_room and player_token=p_token;
+  if v_rater is null then raise exception 'This device is not a member of that room'; end if;
+  select count(*), min(id::text)::uuid into v_count, v_target
+    from lockin_duel_players where room_id=p_room and id <> v_rater;
+  if v_count <> 1 then raise exception 'Your friend must join the room before you can rate them'; end if;
+  insert into lockin_duel_daily_ratings(room_id,rater_id,target_id,rating_date,rating,feedback)
+  values(p_room,v_rater,v_target,p_day,p_rating,left(coalesce(p_feedback,''),500))
+  on conflict (rater_id,target_id,rating_date)
+  do update set rating=excluded.rating,feedback=excluded.feedback,updated_at=now();
+  return true;
+end; $$;
+
+create or replace function public.lockin_read_daily_ratings(
+  p_room uuid, p_token uuid, p_day date
+) returns jsonb
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare v_me uuid;
+begin
+  select id into v_me from lockin_duel_players where room_id=p_room and player_token=p_token;
+  if v_me is null then raise exception 'This device is not a member of that room'; end if;
+  if p_day < current_date - 1 or p_day > current_date + 1 then raise exception 'Rating date is outside the allowed window'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'rater_name',r.display_name,'target_name',t.display_name,
+      'rating',d.rating,'feedback',d.feedback,'rating_date',d.rating_date,
+      'is_mine',(d.rater_id=v_me),'updated_at',d.updated_at
+    ) order by d.updated_at desc)
+    from lockin_duel_daily_ratings d
+    join lockin_duel_players r on r.id=d.rater_id
+    join lockin_duel_players t on t.id=d.target_id
+    where d.room_id=p_room and d.rating_date=p_day
+  ),'[]'::jsonb);
+end; $$;
+
+revoke all on function public.lockin_rate_friend(uuid,uuid,integer,text,date) from public;
+revoke all on function public.lockin_read_daily_ratings(uuid,uuid,date) from public;
+grant execute on function public.lockin_rate_friend(uuid,uuid,integer,text,date) to anon,authenticated;
+grant execute on function public.lockin_read_daily_ratings(uuid,uuid,date) to anon,authenticated;

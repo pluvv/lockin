@@ -6,9 +6,10 @@ The live Duel uses Supabase RPC functions. The website uses only the Supabase pu
 
 1. In Supabase, open **SQL Editor → New query**.
 2. Copy and run the complete SQL in [supabase/lockin-duel.sql](supabase/lockin-duel.sql).
-3. Reload the Lockin site and open **Friend duel**.
-4. Choose **Create invite link** and send it to your friend. They open it and click **Join room**.
-5. Both devices publish their current score and refresh the room every five seconds.
+3. After any SQL updates, run the complete latest SQL file again in Supabase SQL Editor. It uses `create or replace` and `if not exists` for safe reapplication.
+4. Reload the Lockin site and open **Friend duel**.
+5. Choose **Create invite link** and send it to your friend. They open it and click **Join room**.
+6. Both devices publish their current score and refresh the room every five seconds. Daily friend ratings and feedback are stored in Supabase and are visible to both room members.
 
 Invite links act as bearer invitations: anyone who receives the link can join. Scores are self-reported from each browser, suitable for friendly accountability rather than high-stakes competition. Each device stores its own membership token locally.
 

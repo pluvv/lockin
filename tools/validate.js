@@ -43,7 +43,7 @@ for (const chunk of games) {
   try { if (!game.load_pgn(chunk, { sloppy: true })) continue; } catch { continue; }
   const moves = game.history({ verbose: true });
   if (moves.length < 12) continue;
-  const replay = new Chess();
+  const replay = new ChessEngineCtor();
   for (let ply = 8; ply < moves.length - 1; ply++) {
     const move = moves[ply];
     chessCandidates.push({ ply, fen: replay.fen(), move });

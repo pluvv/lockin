@@ -28,6 +28,36 @@ if (!css.includes(".sidebar nav") || !css.includes("overflow-x:auto")) {
 }
 console.log("Lockin validation passed: JavaScript syntax, unique IDs, all tab targets, app selectors, click delegation and mobile navigation.");
 
+const chessEngine = fs.readFileSync("chess-engine.js", "utf8");
+new vm.Script(chessEngine, { filename: "chess-engine.js" });
+const chessContext = { exports: {} };
+vm.runInNewContext(chessEngine, chessContext);
+const Chess = chessContext.exports.Chess;
+if (typeof Chess !== "function") throw new Error("Chess rules engine did not export Chess");
+const pgn = fs.readFileSync("chess-games.pgn", "utf8");
+const games = pgn.trim().split(/(?=^\\[Event )/m);
+const chessCandidates = [];
+for (const chunk of games) {
+  const game = new Chess();
+  try { if (!game.load_pgn(chunk, { sloppy: true })) continue; } catch { continue; }
+  const moves = game.history({ verbose: true });
+  if (moves.length < 12) continue;
+  const replay = new Chess();
+  for (let ply = 8; ply < moves.length - 1; ply++) {
+    const move = moves[ply];
+    chessCandidates.push({ ply, fen: replay.fen(), move });
+    if (!replay.move({ from: move.from, to: move.to, promotion: move.promotion || "q" })) throw new Error("Illegal historical move while building chess levels");
+  }
+}
+if (chessCandidates.length < 100) throw new Error("Fewer than 100 legal famous-game positions found: " + chessCandidates.length);
+for (const [min, max] of [[8,16],[17,26],[27,40],[41,60],[61,1000]]) {
+  if (chessCandidates.filter(x => x.ply >= min && x.ply <= max).length < 20) throw new Error("Insufficient chess positions in difficulty band " + min + "-" + max);
+}
+if (!html.includes('id="chess-level-grid"') || !html.includes('id="chess-level-input"') || !html.includes('id="chess-next"')) throw new Error("100-level chess controls are missing");
+if (!js.includes("function buildChessLevels") || !js.includes("function finishChessMove") || !js.includes("new Chess(level.fen)")) throw new Error("Legal famous-game chess progression is not wired");
+console.log("Chess validation passed: bundled rules engine, PGN replay, 100+ legal positions and five level bands.");
+
+
 const vm = require("node:vm");
 const habitHtml = fs.readFileSync("66days.html", "utf8");
 const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "updateBtn", "checkBtn", "uncheckBtn", "dayGrid", "history", "exportBtn", "importFile", "resetBtn"];

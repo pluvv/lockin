@@ -17,7 +17,7 @@ const selectors = [...js.matchAll(/\$\(["']#([^"']+)["']\)/g)].map(m => m[1]);
 const missingIds = [...new Set(selectors)].filter(id => !ids.includes(id));
 if (missingIds.length) throw new Error("JavaScript references missing HTML IDs: " + missingIds.join(", "));
 
-for (const name of ["overview", "planner", "challenge", "duel", "battle", "learn", "chess", "book", "habit66", "profile"]) {
+for (const name of ["overview", "planner", "year", "duel", "battle", "learn", "chess", "book", "habit66", "profile"]) {
   if (!navTargets.includes(name) || !views.includes(name)) throw new Error("Required tab missing: " + name);
 }
 if (!js.includes('document.addEventListener("click"') || !js.includes('e.target.closest("[data-view]")')) {
@@ -113,3 +113,9 @@ if (!html.includes("365 DAYS OF DISCOVERY") || !html.includes("/ 365 DAYS") || !
 for (const id of ["chess-practice-start","chess-opening-select","chess-opening-load","chess-practice-exit","chess-replay-start","chess-replay-prev","chess-replay-next","chess-replay-exit","chess-practice-history"]) if (!html.includes("id=\""+id+"\"")) throw new Error("Chess learning control missing: "+id);
 if (!html.includes("chess-foundation-grid") || !js.includes("function startChessPractice") || !js.includes("function startChessReplay")) throw new Error("Beginner chess path, opening explorer or famous-game replay is missing");
 console.log("365-day discovery and chess academy validation passed.");
+
+if (html.includes('data-view="challenge"') || html.includes('id="view-challenge"') || html.includes("30-day challenge")) throw new Error("The old 30-day challenge tab must be removed");
+if (!html.includes('data-view="year"') || !html.includes('id="view-year"') || !html.includes("365 days")) throw new Error("Dedicated 365 days tab is missing");
+if (!js.includes("length:30") || !js.includes("habitDone30") || !css.includes("#challenge-dots.dots{display:grid") || !css.includes("grid-template-columns:repeat(10,10px)")) throw new Error("Overview must show exactly 30 compact daily tiles");
+if (!css.includes("#habit-calendar.calendar-grid{display:grid") || !css.includes("grid-auto-columns:16px")) throw new Error("365 days view must use larger GitHub-style contribution tiles");
+console.log("Navigation and contribution grid validation passed: 30 overview tiles, separate 365-day tab, larger yearly squares.");

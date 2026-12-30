@@ -84,9 +84,11 @@ function drawChessBoard(){
 }
 function loadChessLevel(number){
  if(!chessLevels.length)return;
+ const previousLevel=Number(data.chessLevel)||1;
  chessLevelNumber=Math.max(1,Math.min(100,Math.round(Number(number)||1)));
  const level=chessLevels[chessLevelNumber-1];
  data.chessLevel=chessLevelNumber;
+ if(previousLevel!==chessLevelNumber)save();
  chessGame=new Chess(level.fen);chessSelected=null;chessSolved=false;chessHintUsed=false;
  $("#chess-level-input").value=chessLevelNumber;
  $("#chess-level-label").textContent="LEVEL "+chessLevelNumber+" / 100";

@@ -175,3 +175,6 @@
 .chess-controls button{min-height:42px;opacity:1}.chess-controls button:disabled{opacity:.72;filter:saturate(.7);cursor:not-allowed}
 #chess-show-solution{border-color:#b88c3c;color:#f1d18a}
 @media(max-width:680px){.chessboard{width:min(100%,calc(100vw - 48px));min-width:0}.square{font-size:clamp(25px,8vw,42px)}}
+
+/* Preserve the supplied dark orbital mark while making it legible at sidebar-icon size. */
+.brand-logo{object-fit:cover;object-position:center;filter:brightness(2.1) contrast(1.35);background:#030403;border:1px solid #89948b;padding:0;}

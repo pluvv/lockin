@@ -17,7 +17,7 @@ const selectors = [...js.matchAll(/\$\(["']#([^"']+)["']\)/g)].map(m => m[1]);
 const missingIds = [...new Set(selectors)].filter(id => !ids.includes(id));
 if (missingIds.length) throw new Error("JavaScript references missing HTML IDs: " + missingIds.join(", "));
 
-for (const name of ["overview", "planner", "challenge", "duel", "battle", "learn", "chess", "book", "profile"]) {
+for (const name of ["overview", "planner", "challenge", "duel", "battle", "learn", "chess", "book", "habit66", "profile"]) {
   if (!navTargets.includes(name) || !views.includes(name)) throw new Error("Required tab missing: " + name);
 }
 if (!js.includes('document.addEventListener("click"') || !js.includes('e.target.closest("[data-view]")')) {

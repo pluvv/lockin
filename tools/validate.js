@@ -36,7 +36,7 @@ vm.runInNewContext(chessEngine, chessContext);
 const ChessEngineCtor = chessContext.exports.Chess;
 if (typeof ChessEngineCtor !== "function") throw new Error("Chess rules engine did not export Chess");
 const pgn = fs.readFileSync("chess-games.pgn", "utf8");
-const games = pgn.trim().split(/(?=^\\[Event )/m);
+const games = pgn.trim().split(/(?=^\[Event )/m);
 const chessCandidates = [];
 for (const chunk of games) {
   const game = new ChessEngineCtor();
@@ -57,6 +57,8 @@ for (const [min, max] of [[8,16],[17,26],[27,40],[41,60],[61,1000]]) {
 if (!html.includes('id="chess-level-grid"') || !html.includes('id="chess-level-input"') || !html.includes('id="chess-next"')) throw new Error("100-level chess controls are missing");
 if (!js.includes("function buildChessLevels") || !js.includes("function finishChessMove") || !js.includes("new Chess(level.fen)")) throw new Error("Legal famous-game chess progression is not wired");
 console.log("Chess validation passed: bundled rules engine, PGN replay, 100+ legal positions and five level bands.");
+const factArrayMatch = js.match(/const facts=(\\[[\\s\\S]*?\\]);/);
+if (!factArrayMatch || JSON.parse(factArrayMatch[1]).length < 30) throw new Error("Daily learning needs at least 30 distinct facts");
 const habitHtml = fs.readFileSync("66days.html", "utf8");
 const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "updateBtn", "checkBtn", "uncheckBtn", "dayGrid", "history", "exportBtn", "importFile", "resetBtn"];
 for (const id of requiredHabitIds) {

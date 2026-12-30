@@ -49,9 +49,9 @@ for (const chunk of games) {
   if (startFen && !replay.load(startFen)) throw new Error("Invalid FEN in chess game source");
   const eventLine = chunk.split(/\r?\n/).find(line => line.startsWith('[Event "'));
   const eventName = eventLine ? eventLine.slice(8, -2) : "unknown game";
-  for (let ply = 8; ply < moves.length - 1; ply++) {
+  for (let ply = 0; ply < moves.length - 1; ply++) {
     const move = moves[ply];
-    chessCandidates.push({ ply, fen: replay.fen(), move });
+    if (ply >= 8) chessCandidates.push({ ply, fen: replay.fen(), move });
     if (!replay.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) })) throw new Error("Illegal historical move while building chess levels: " + eventName + " ply " + ply + " " + move.san);
   }
 }

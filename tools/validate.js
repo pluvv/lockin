@@ -38,3 +38,15 @@ const inlineScripts = [...habitHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/
 if (!inlineScripts.length) throw new Error("66-day tracker inline application script missing");
 for (const source of inlineScripts) new vm.Script(source, { filename: "66days.html:inline-script" });
 console.log("66-day tracker validation passed: required controls and inline JavaScript syntax.");
+const liveDuel = fs.readFileSync("live-duel.js", "utf8");
+const supabaseConfig = fs.readFileSync("supabase-config.js", "utf8");
+const duelSql = fs.readFileSync("supabase/lockin-duel.sql", "utf8");
+new vm.Script(liveDuel, { filename: "live-duel.js" });
+new vm.Script(supabaseConfig, { filename: "supabase-config.js" });
+for (const rpc of ["lockin_create_duel", "lockin_join_duel", "lockin_update_duel", "lockin_read_duel"]) {
+  if (!duelSql.includes("function public." + rpc)) throw new Error("Live Duel SQL function missing: " + rpc);
+  if (!liveDuel.includes(rpc)) throw new Error("Live Duel client RPC missing: " + rpc);
+}
+if (!liveDuel.includes('searchParams.get("duel")')) throw new Error("Invite-link handling missing");
+if (!duelSql.includes("already has two players")) throw new Error("Live Duel two-player limit missing");
+console.log("Live Duel validation passed: client/config syntax, all RPC functions and invite-link handling.");

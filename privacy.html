@@ -11,7 +11,7 @@
 <p><strong>Last updated: 30 December 2026</strong></p>
 <p>Lockin is currently an experimental beta. This notice describes how the current GitHub Pages version handles information. It is not a claim that Lockin has account-level cloud storage or a full commercial privacy programme.</p>
 <h2>Information stored on your device</h2>
-<p>Your profile, planner tasks, habit check-ins, reflections, progress and attached planner photos are stored in your browser using local storage. They are not automatically synced to another device. Anyone with access to your browser profile may be able to access this information. Clearing site data can remove it; use the export feature to keep a backup.</p>
+<p>Before you sign in and sync, your profile, planner tasks, habit check-ins, reflections, progress and attached planner photos are stored in your browser using local storage. If you enable account sync, the app data object (profile, tasks, habits, reflections and related app state) is backed up to the Lockin Supabase project and associated with your authenticated account. Row-level security restricts that row to its account owner. Planner photos are excluded from cloud sync and remain on the device where they were added. Anyone with access to your unlocked browser profile may be able to use its active session. Clearing browser data removes the local copy; use account sync or export backups to preserve progress.</p>
 <h2>Live Friend Duel</h2>
 <p>If you create or join a live Duel, Lockin sends the room invitation code, display name, productivity score, task completion counts, player membership token and daily friend ratings/feedback to the Lockin Supabase project. Room members can see the other participant's displayed name, score and daily rating/feedback. Treat an invite link as private: anyone who obtains it may be able to join while the room has an open player slot.</p>
 <p>The Duel currently uses invitation links rather than verified user accounts. Do not use it for sensitive information, high-stakes assessments or confidential feedback.</p>
@@ -20,7 +20,7 @@
 <h2>Analytics and advertising</h2>
 <p>The current app does not intentionally include behavioural analytics or advertising integrations.</p>
 <h2>Data control and deletion</h2>
-<p>You can clear local Lockin site data through your browser settings, but this also removes local progress. The current beta does not provide an in-app account deletion or live-room deletion control. Contact the project maintainer through the repository if you need help with a shared Duel record.</p>
+<p>You can clear local Lockin site data through your browser settings, but this also removes local progress. The current beta does not yet provide an in-app account deletion or live-room deletion control. To request deletion of account backup data, contact the project maintainer through the repository. Contact the project maintainer through the repository if you need help with a shared Duel record.</p>
 <h2>Changes and contact</h2>
 <p>This notice may change as the product evolves. For questions or privacy requests, use the <a href="https://github.com/pluvv/lockin">Lockin GitHub repository</a>. Before a paid public launch, this notice must be reviewed and updated with the operator's legal identity, contact details, retention periods and applicable legal requirements.</p>
 </main></body></html>

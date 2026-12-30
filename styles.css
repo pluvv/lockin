@@ -82,3 +82,6 @@
 .habit-embed{width:100%;height:min(1100px,calc(100vh - 190px));min-height:760px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#0c110e}
 .habit-embed iframe{display:block;width:100%;height:100%;border:0;background:#0c110e}
 @media(max-width:680px){.habit-embed{height:calc(100vh - 210px);min-height:760px;border-radius:12px}}
+
+/* Daily friend rating and planner photo attachments */
+.daily-friend-rating{margin-top:16px}.daily-rating-control,.daily-feedback-label{display:grid;gap:9px;margin:14px 0}.daily-rating-control strong{color:var(--green);font:600 18px "Space Grotesk"}.daily-rating-control input{width:100%;accent-color:var(--green)}.daily-feedback-label textarea{min-height:78px}.task-photo-wrap{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}.task-photo-thumb{width:76px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.remove-task-photo{font-size:10px;padding:3px 0}.add-task-panel input[type=file]{max-width:100%;font-size:11px;color:var(--muted)}.add-task-panel small{font-size:10px;display:block;margin-top:5px}

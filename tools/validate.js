@@ -104,5 +104,7 @@ if (html.includes("SNAPSHOT MODE")) throw new Error("Outdated Duel mode label re
 console.log("Usability validation passed: local storage failure handling, keyboard focus and mobile layout.");
 if (!js.includes("https://en.wikipedia.org/w/api.php") || !js.includes("generator=random") || !js.includes("async function nextFact()")) throw new Error("Live Wikipedia discovery feed is missing");
 if (!js.includes("WIKI_SEEN_KEY") || !js.includes("slice(-10000)") || !js.includes("WIKI_COUNT_KEY")) throw new Error("Local article de-duplication or discovery counter is missing");
-if (!html.includes("MILLIONS OF TOPICS") || !html.includes('id="fact-source"') || !js.includes("Read the Wikipedia article")) throw new Error("Daily learning topic count or source attribution is missing");
+if (!html.includes("MILLIONS OF TOPICS") || !html.includes('id="fact-source"') || !js.includes("Read the source")) throw new Error("Daily learning topic count or source attribution is missing");
 console.log("Daily learning validation passed: live random article discovery, local de-duplication, source links and offline fallback.");
+if (!js.includes("square-coordinate") || !js.includes("explainChessMove") || !html.includes('id="chess-why"') || !css.includes(".chess-why-card")) throw new Error("Chess coordinates or move rationale panel is missing");
+console.log("Chess learning UX validation passed: algebraic square labels and move rationale panel.");

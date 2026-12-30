@@ -34,7 +34,7 @@ const requiredHabitIds = ["habitName", "habitMode", "habitReason", "startBtn", "
 for (const id of requiredHabitIds) {
   if (!habitHtml.includes('id="' + id + '"')) throw new Error("66-day tracker missing control: " + id);
 }
-const inlineScripts = [...habitHtml.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+const inlineScripts = [...habitHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 if (!inlineScripts.length) throw new Error("66-day tracker inline application script missing");
 for (const source of inlineScripts) new vm.Script(source, { filename: "66days.html:inline-script" });
 console.log("66-day tracker validation passed: required controls and inline JavaScript syntax.");

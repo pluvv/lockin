@@ -44,12 +44,10 @@ function buildChessLevels(pgn){
   const year=(pgnTag(chunk,"Date")||"").slice(0,4);
   const nickname=pgnTag(chunk,"Nickname");
   const event=pgnTag(chunk,"Event")||"Classic game";
-  for(let ply=8;ply<moves.length-1;ply++){
+  for(let ply=0;ply<moves.length-1;ply++){
    const move=moves[ply],fen=replay.fen();
-   if(ply>=8){
-    candidates.push({fen,from:move.from,to:move.to,promotion:move.promotion||"",san:move.san,color:move.color,ply,moveNumber:Math.floor(ply/2)+1,white,black,year,title:nickname||event,event});
-   }
-   try{replay.move({from:move.from,to:move.to,promotion:move.promotion||"q"})}catch{break}
+   if(ply>=8)candidates.push({fen,from:move.from,to:move.to,promotion:move.promotion||"",san:move.san,color:move.color,ply,moveNumber:Math.floor(ply/2)+1,white,black,year,title:nickname||event,event});
+   try{replay.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})})}catch{break}
   }
  }
  if(candidates.length<100)throw Error("The classic-game library did not provide 100 legal positions.");

@@ -1,0 +1,10 @@
+Chess level source data and engine attribution
+
+Game scores:
+- My Memorable 60 PGN collection, https://github.com/brianerdelyi/ChessPGN
+- The source repository identifies its collection as CC0 1.0 Universal. The PGN file is included as factual game move scores.
+- The Lockin level system derives historical positions and next moves from the game scores.
+
+Chess rules engine:
+- chess.js v0.10.3 by Jeff Hlywa, https://github.com/jhlywa/chess.js/tree/v0.10.3
+- License: BSD 2-Clause. The complete upstream copyright and license header is retained in chess-engine.js.

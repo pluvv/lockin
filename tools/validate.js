@@ -97,6 +97,7 @@ for (const rpc of ["lockin_create_duel", "lockin_join_duel", "lockin_update_duel
 if (!liveDuel.includes('searchParams.get("duel")')) throw new Error("Invite-link handling missing");
 if (!duelSql.includes("already has two players")) throw new Error("Live Duel two-player limit missing");
 for (const rpc of ["lockin_rate_friend", "lockin_read_daily_ratings"]) if (!duelSql.includes("function public." + rpc) || !liveDuel.includes(rpc)) throw new Error("Shared daily rating RPC missing: " + rpc);
+if (!duelSql.includes("if not exists(select 1 from public.lockin_duel_rooms where id=p_room and expires_at>now()) then raise exception 'This Duel room has expired'; end if;")) throw new Error("Daily rating reads must reject expired Friend Duel rooms");
 console.log("Live Duel validation passed: client/config syntax, all RPC functions and invite-link handling.");
 for (const page of ["privacy.html", "terms.html"]) if (!fs.existsSync(page)) throw new Error("Commercial beta disclosure page missing: " + page);
 if (!html.includes('href="privacy.html"') || !html.includes('href="terms.html"')) throw new Error("Privacy/terms links missing from app footer");

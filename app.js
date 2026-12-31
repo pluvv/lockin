@@ -285,7 +285,7 @@ async function initChessCourse(){
   loadChessLevel(requested);
  }catch(error){setChessMessage(error.message||"Chess levels could not be loaded.");$("#chess-game-title").textContent="Chess course unavailable";}
 }
-render();showFact();initChessCourse();
+render();showFact();expandFactLibrary();initChessCourse();
 
 // PDF Book Lab: extraction and study tools run in the browser; no file is uploaded.
 let bookState={title:"",pages:[],sections:[],index:0};

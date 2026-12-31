@@ -274,13 +274,18 @@ render();initChessCourse();
 
 // PDF Book Lab: extraction and study tools run in the browser; no file is uploaded.
 let bookState={title:"",pages:[],sections:[],index:0};
+const BOOK_DB="lockin-book-library",BOOK_STORE="books",BOOK_KEY="current";
+function openBookDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(BOOK_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(BOOK_STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function putSavedBook(file,index=0){const db=await openBookDB();await new Promise((resolve,reject)=>{const t=db.transaction(BOOK_STORE,"readwrite");t.objectStore(BOOK_STORE).put({file,name:file.name,lastModified:file.lastModified,index},BOOK_KEY);t.oncomplete=resolve;t.onerror=()=>reject(t.error)});db.close()}
+async function readSavedBook(){const db=await openBookDB();const value=await new Promise((resolve,reject)=>{const r=db.transaction(BOOK_STORE).objectStore(BOOK_STORE).get(BOOK_KEY);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();return value}
+async function deleteSavedBook(){const db=await openBookDB();await new Promise((resolve,reject)=>{const t=db.transaction(BOOK_STORE,"readwrite");t.objectStore(BOOK_STORE).delete(BOOK_KEY);t.oncomplete=resolve;t.onerror=()=>reject(t.error)});db.close()}
 const bookEsc=esc;
 function bookSentences(text){return text.replace(/\s+/g," ").split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/).map(s=>s.trim()).filter(s=>s.length>55&&s.length<420)}
 function bookRank(sentence){let words=sentence.toLowerCase();let score=0;["therefore","because","important","principle","key","result","conclusion","means","defined as","in other words","significant","first","finally","however","discover","theory","method"].forEach(k=>{if(words.includes(k))score+=2});if(/\d/.test(sentence))score++;if(sentence.length>100&&sentence.length<260)score++;return score}
 function makeBookFacts(section){let candidates=[];section.pages.forEach(p=>bookSentences(p.text).forEach(s=>candidates.push({text:s,page:p.number,score:bookRank(s)})));candidates.sort((a,b)=>b.score-a.score);let chosen=[];for(let c of candidates){if(chosen.length>=6)break;if(!chosen.some(x=>x.text.slice(0,65)===c.text.slice(0,65)))chosen.push(c)}return chosen}
-function renderBook(){if(!bookState.pages.length)return;let total=bookState.sections.length,section=bookState.sections[bookState.index],pct=Math.round((bookState.index+1)/total*100);$("#book-workspace").hidden=false;$("#book-title").textContent=bookState.title;$("#book-meta").textContent=bookState.pages.length+" pages · "+total+" study sections · processed on this device";$("#book-section-title").textContent="Study section "+(bookState.index+1)+" of "+total;$("#book-page-range").textContent="Pages "+section.pages[0].number+"–"+section.pages[section.pages.length-1].number;$("#book-progress-number").textContent=pct+"%";$("#book-progress-bar").style.width=pct+"%";$("#book-reading").innerHTML=section.pages.map(p=>'<p><b class="book-page-label">PAGE '+p.number+'</b><br>'+bookEsc(p.text)+'</p>').join("");let factsNow=makeBookFacts(section);$("#book-facts").innerHTML=factsNow.length?factsNow.map(f=>'<div class="book-fact">'+bookEsc(f.text)+'<small>SOURCE · PDF PAGE '+f.page+'</small></div>').join(""):'<div class="book-empty">No clear text passages found in this section. This may be a scanned or image-heavy PDF.</div>';$("#book-prev").disabled=bookState.index===0;$("#book-next").disabled=bookState.index===total-1;$("#book-next").textContent=bookState.index===total-1?"End of book ✓":"Study next section →";$("#book-answer").textContent="Answers are grounded in matching passages from the PDF, not generated expert commentary."}
-$("#book-file").addEventListener("change",async e=>{
- let file=e.target.files[0];if(!file)return;
+function renderBook(){if(!bookState.pages.length)return;let total=bookState.sections.length,section=bookState.sections[bookState.index],pct=Math.round((bookState.index+1)/total*100);$("#book-workspace").hidden=false;$("#book-title").textContent=bookState.title;$("#book-meta").textContent=bookState.pages.length+" pages · "+total+" study sections · saved in this browser";$("#book-section-title").textContent="Study section "+(bookState.index+1)+" of "+total;$("#book-page-range").textContent="Pages "+section.pages[0].number+"–"+section.pages[section.pages.length-1].number;$("#book-progress-number").textContent=pct+"%";$("#book-progress-bar").style.width=pct+"%";$("#book-reading").innerHTML=section.pages.map(p=>'<p><b class="book-page-label">PAGE '+p.number+'</b><br>'+bookEsc(p.text)+'</p>').join("");let factsNow=makeBookFacts(section);$("#book-facts").innerHTML=factsNow.length?factsNow.map(f=>'<div class="book-fact">'+bookEsc(f.text)+'<small>SOURCE · PDF PAGE '+f.page+'</small></div>').join(""):'<div class="book-empty">No clear text passages found in this section. This may be a scanned or image-heavy PDF.</div>';$("#book-prev").disabled=bookState.index===0;$("#book-next").disabled=bookState.index===total-1;$("#book-next").textContent=bookState.index===total-1?"End of book ✓":"Study next section →";$("#book-answer").textContent="Answers are grounded in matching passages from the PDF, not generated expert commentary."}
+async function processBook(file,restoreIndex=0){
+ 
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){toast("Please choose a PDF file.");e.target.value="";return}
  if(file.size>25*1024*1024){$("#book-status").textContent="This PDF is larger than the 25 MB browser-processing limit. Choose a smaller file.";e.target.value="";return}
  if(!window.pdfjsLib){$("#book-status").textContent="PDF reader could not load. Check your connection and refresh.";return}
@@ -300,8 +305,8 @@ $("#book-file").addEventListener("change",async e=>{
   let usable=pages.filter(p=>p.text.length>25);
   if(!usable.length)throw Error("No selectable text was found. This PDF may be scanned images.");
   let sections=[];for(let i=0;i<pages.length;i+=4)sections.push({pages:pages.slice(i,i+4)});
-  bookState={title:file.name.replace(/\\.pdf$/i,""),pages,sections,index:0};
-  $("#book-status").textContent="PDF extracted. "+pages.length+" pages ready. Move through one section at a time.";
+  bookState={title:file.name.replace(/\\.pdf$/i,""),pages,sections,index:Math.min(restoreIndex,sections.length-1)};
+  $("#book-status").textContent="Saved in this browser. Your book will be here when you return.";
   renderBook();toast("Book ready to study.");
  }catch(err){
   if(pdf){try{await pdf.destroy()}catch(cleanupError){}}
@@ -309,6 +314,6 @@ $("#book-file").addEventListener("change",async e=>{
   $("#book-workspace").hidden=true;
  }
 });
-$("#book-next").onclick=()=>{if(bookState.index<bookState.sections.length-1){bookState.index++;renderBook()}};
-$("#book-prev").onclick=()=>{if(bookState.index>0){bookState.index--;renderBook()}};
+$("#book-next").onclick=async()=>{if(bookState.index<bookState.sections.length-1){bookState.index++;renderBook();try{const saved=await readSavedBook();if(saved)await putSavedBook(saved.file,bookState.index)}catch(err){console.error(err)}}};
+$("#book-prev").onclick=async()=>{if(bookState.index>0){bookState.index--;renderBook();try{const saved=await readSavedBook();if(saved)await putSavedBook(saved.file,bookState.index)}catch(err){console.error(err)}}};
 $("#book-ask").onclick=()=>{let q=$("#book-question").value.trim().toLowerCase();if(!q){toast("Enter a question first.");return}let terms=q.split(/[^a-z0-9]+/).filter(w=>w.length>2&&!["what","when","where","which","does","this","that","from","with","about","book","author"].includes(w));let hits=[];bookState.pages.forEach(p=>bookSentences(p.text).forEach(s=>{let low=s.toLowerCase(),score=terms.reduce((n,w)=>n+(low.includes(w)?1:0),0);if(score>0)hits.push({text:s,page:p.number,score})}));hits.sort((a,b)=>b.score-a.score);let top=hits.slice(0,4);$("#book-answer").innerHTML=top.length?"<b>Relevant passages from your PDF</b>"+top.map(h=>'<p>'+bookEsc(h.text)+'<br><small>SOURCE · PAGE '+h.page+'</small></p>').join(""):"I couldn't find a passage matching those terms. Try wording the question with key words used in the book."};

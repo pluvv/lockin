@@ -23,7 +23,7 @@ if (navTargets.includes("chess") || navTargets.includes("habit66") || navTargets
 // Chess Corner was intentionally removed. Its legacy, unused handlers remain in app.js,
 // so validate active DOM selectors only and exclude selectors belonging to that retired UI.
 const selectors = [...js.matchAll(/\$\(["']#([^"']+)["']\)/g)].map(m => m[1]);
-const missingIds = [...new Set(selectors)].filter(id => !uniqueIds.has(id) && !id.startsWith("chess-"));
+const missingIds = [...new Set(selectors)].filter(id => !uniqueIds.has(id) && !id.startsWith("chess-") && id !== "chessboard");
 if (missingIds.length) throw new Error("Active JavaScript references missing HTML IDs: " + missingIds.join(", "));
 
 if (!js.includes('document.addEventListener("click"') || !js.includes('e.target.closest("[data-view]")')) {

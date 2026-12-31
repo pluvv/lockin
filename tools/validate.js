@@ -140,3 +140,6 @@ if (!js.includes('priority:["Important","Normal","Flexible"].includes(t.priority
 if (!js.includes('/^\\d{4}-\\d{2}-\\d{2}$/') || js.includes('/^\\\\d{4}')) throw new Error("Date normalization must preserve valid ISO habit dates instead of stripping history");
 if (!js.includes("file.size>25*1024*1024") || !js.includes("pdf.numPages>300")) throw new Error("PDF Book Lab must enforce browser memory limits");
 console.log("Robustness validation passed: corrupted/legacy data normalization and bounded PDF processing.");
+
+if (!js.includes("after.in_check()") || js.includes("after.isCheck()")) throw new Error("Chess explanation must use the bundled chess-engine API for check detection");
+console.log("Chess engine API compatibility validation passed.");

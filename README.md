@@ -1,6 +1,6 @@
 # Lockin
 
-Lockin is a browser-based productivity and learning workspace with a daily planner, habit tracking, PDF study tools and optional friend accountability.
+Lockin is a browser-based productivity workspace with a daily planner, habit tracking, PDF study tools and optional friend accountability.
 
 **Live app:** https://pluvv.github.io/lockin/
 

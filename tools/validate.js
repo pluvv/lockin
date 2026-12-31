@@ -146,3 +146,7 @@ console.log("Chess engine API compatibility validation passed.");
 
 if (!html.includes("8 STAGES · 32 LESSONS") || !html.includes("Lucena and Philidor") || !html.includes("Analyse your own games") || !css.includes(".academy-lessons")) throw new Error("Complete chess academy curriculum or responsive lesson layout missing");
 console.log("Chess academy curriculum and responsive lesson layout validation passed.");
+
+if (!html.includes('id="chess-academy-start"') || !html.includes('id="chess-academy-next"') || !js.includes("function loadChessAcademyLesson") || !js.includes("function completeChessAcademyMove") || !js.includes("chessAcademyLessons.length")) throw new Error("Guided board lessons must load positions, validate learner moves and advance lesson progress");
+if (!js.includes("if(chessAcademyLesson>=0)") || !js.includes("lesson.why") || !css.includes(".academy-board-lesson")) throw new Error("Guided chess lessons must intercept board moves, explain concepts and have responsive lesson UI");
+console.log("Interactive chess board lesson validation passed.");

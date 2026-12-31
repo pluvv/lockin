@@ -13,7 +13,7 @@ const views = [...html.matchAll(/\bid=["']view-([^"']+)["']/g)].map(m => m[1]);
 const navTargets = [...html.matchAll(/data-view=["']([^"']+)["']/g)].map(m => m[1]);
 const missingViews = [...new Set(navTargets)].filter(name => !views.includes(name));
 if (missingViews.length) throw new Error("Navigation targets without views: " + missingViews.join(", "));
-for (const name of ["overview", "planner", "year", "duel", "battle", "learn", "book", "profile"]) {
+for (const name of ["overview", "planner", "year", "duel", "battle", "book", "profile"]) {
   if (!navTargets.includes(name) || !views.includes(name)) throw new Error("Required tab missing: " + name);
 }
 if (navTargets.includes("chess") || navTargets.includes("habit66") || navTargets.includes("challenge")) {
@@ -45,22 +45,10 @@ if (!css.includes("#habit-calendar.calendar-grid{display:grid") || !css.includes
 }
 console.log("Contribution history validation passed: 30-day overview and 365-day grid.");
 
-const factArrayMatch = js.match(/const facts=(\[[\s\S]*?\]);/);
-if (!factArrayMatch) throw new Error("Daily learning source-backed fact library is missing");
-const factRows = JSON.parse(factArrayMatch[1]);
-if (factRows.length < 10 || factRows.some(f => !["SCIENCE","HISTORY"].includes(f[0]) || !/^https:\/\//.test(f[3]) || !f[4])) {
-  throw new Error("Daily learning starter facts must be sourced science/history entries");
+if (navTargets.includes("learn") || html.includes('id="view-learn"') || html.includes('id="fact-title"') || js.includes("expandFactLibrary")) {
+  throw new Error("Daily Learning section and its fact feed must be removed");
 }
-if (!js.includes("async function expandFactLibrary") || !js.includes("facts.length>=1000") || !js.includes("expandFactLibrary()")) {
-  throw new Error("Daily learning expansion to 1,000 source-linked entries is not wired on startup");
-}
-if (!html.includes('id="fact-source"') || !js.includes("setFactSource(activeFact[3])")) {
-  throw new Error("Daily learning source attribution is missing");
-}
-if (!html.includes("https://lichess.org/learn") || html.includes('data-view="chess"')) {
-  throw new Error("Daily Learning must retain the Lichess Learn link without a Chess Corner tab");
-}
-console.log("Daily learning validation passed: sourced science/history starter facts, expansion loader and Lichess link.");
+console.log("Daily Learning removal validation passed: no navigation, view, overview teaser or fact feed remains.");
 
 const cloudSync = fs.readFileSync("cloud-sync.js", "utf8");
 const liveDuel = fs.readFileSync("live-duel.js", "utf8");

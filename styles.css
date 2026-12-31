@@ -215,3 +215,26 @@
  .chess-controls button{font-size:11px}
  .chess-level-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+
+
+/* Chess academy: structured, readable curriculum from first principles to advanced play. */
+.chess-academy{margin:16px 0 20px}
+.chess-academy .panel-heading{align-items:flex-start}
+.chess-academy .panel-heading h3{margin:5px 0}
+.academy-path{display:grid;gap:9px;margin-top:14px}
+.academy-stage{border:1px solid var(--line);border-radius:12px;background:#111a13;overflow:hidden}
+.academy-stage summary{display:flex;align-items:center;gap:12px;list-style:none;padding:13px;cursor:pointer;min-width:0}
+.academy-stage summary::-webkit-details-marker{display:none}
+.academy-stage summary:after{content:"＋";margin-left:auto;color:var(--green);font-size:18px}
+.academy-stage[open] summary:after{content:"−"}
+.academy-number{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#25382a;color:#b6e58c;font-weight:800;font-size:12px}
+.academy-stage summary b{display:block;color:var(--text);font-size:13px}
+.academy-stage summary small{display:block;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.4}
+.academy-stage summary em{font-style:normal;color:#b8df8a;font-size:8px;font-weight:800;letter-spacing:1px;margin-left:auto;white-space:nowrap}
+.academy-lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 12px}
+.academy-lessons section{min-width:0;padding:12px;border-radius:9px;background:#0d150f;border:1px solid #26372a}
+.academy-lessons b{font-size:11px;color:var(--text)}
+.academy-lessons p{font-size:10px;line-height:1.65;color:var(--muted);margin:7px 0 0}
+.academy-lessons .academy-task{color:#b6d69a;border-top:1px solid #29382c;padding-top:7px}
+.academy-note{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.65}
+@media(max-width:680px){.academy-lessons{grid-template-columns:1fr}.academy-stage summary{gap:9px;padding:11px}.academy-stage summary em{display:none}.academy-number{flex-basis:32px;height:32px}.academy-lessons section{padding:11px}}

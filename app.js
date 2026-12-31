@@ -279,7 +279,36 @@ function bookSentences(text){return text.replace(/\s+/g," ").split(/(?<=[.!?])\s
 function bookRank(sentence){let words=sentence.toLowerCase();let score=0;["therefore","because","important","principle","key","result","conclusion","means","defined as","in other words","significant","first","finally","however","discover","theory","method"].forEach(k=>{if(words.includes(k))score+=2});if(/\d/.test(sentence))score++;if(sentence.length>100&&sentence.length<260)score++;return score}
 function makeBookFacts(section){let candidates=[];section.pages.forEach(p=>bookSentences(p.text).forEach(s=>candidates.push({text:s,page:p.number,score:bookRank(s)})));candidates.sort((a,b)=>b.score-a.score);let chosen=[];for(let c of candidates){if(chosen.length>=6)break;if(!chosen.some(x=>x.text.slice(0,65)===c.text.slice(0,65)))chosen.push(c)}return chosen}
 function renderBook(){if(!bookState.pages.length)return;let total=bookState.sections.length,section=bookState.sections[bookState.index],pct=Math.round((bookState.index+1)/total*100);$("#book-workspace").hidden=false;$("#book-title").textContent=bookState.title;$("#book-meta").textContent=bookState.pages.length+" pages · "+total+" study sections · processed on this device";$("#book-section-title").textContent="Study section "+(bookState.index+1)+" of "+total;$("#book-page-range").textContent="Pages "+section.pages[0].number+"–"+section.pages[section.pages.length-1].number;$("#book-progress-number").textContent=pct+"%";$("#book-progress-bar").style.width=pct+"%";$("#book-reading").innerHTML=section.pages.map(p=>'<p><b class="book-page-label">PAGE '+p.number+'</b><br>'+bookEsc(p.text)+'</p>').join("");let factsNow=makeBookFacts(section);$("#book-facts").innerHTML=factsNow.length?factsNow.map(f=>'<div class="book-fact">'+bookEsc(f.text)+'<small>SOURCE · PDF PAGE '+f.page+'</small></div>').join(""):'<div class="book-empty">No clear text passages found in this section. This may be a scanned or image-heavy PDF.</div>';$("#book-prev").disabled=bookState.index===0;$("#book-next").disabled=bookState.index===total-1;$("#book-next").textContent=bookState.index===total-1?"End of book ✓":"Study next section →";$("#book-answer").textContent="Answers are grounded in matching passages from the PDF, not generated expert commentary."}
-$("#book-file").addEventListener("change",async e=>{let file=e.target.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){toast("Please choose a PDF file.");e.target.value="";return}if(file.size>25*1024*1024){$("#book-status").textContent="This PDF is larger than the 25 MB browser-processing limit. Choose a smaller file.";e.target.value="";return}if(!window.pdfjsLib){$("#book-status").textContent="PDF reader could not load. Check your connection and refresh.";return}$("#book-file-name").textContent=file.name;$("#book-status").textContent="Reading PDF pages locally…";$("#book-workspace").hidden=true;try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";let bytes=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:bytes}).promise,pages=[];if(pdf.numPages>300)throw Error("This PDF has more than 300 pages. Split it into smaller parts to keep browser memory responsive.");for(let i=1;i<=pdf.numPages;i++){let page=await pdf.getPage(i),content=await page.getTextContent(),text=content.items.map(x=>x.str).join(" ").replace(/\s+/g," ").trim();pages.push({number:i,text})}let usable=pages.filter(p=>p.text.length>25);if(!usable.length)throw Error("No selectable text was found. This PDF may be scanned images.");let sections=[];for(let i=0;i<pages.length;i+=4)sections.push({pages:pages.slice(i,i+4)});bookState={title:file.name.replace(/\.pdf$/i,""),pages,sections,index:0};$("#book-status").textContent="PDF extracted. "+pages.length+" pages ready. Move through one section at a time.";renderBook();toast("Book ready to study.")}catch(err){$("#book-status").textContent=err.message||"Could not read this PDF.";$("#book-workspace").hidden=true}});
+$("#book-file").addEventListener("change",async e=>{
+ let file=e.target.files[0];if(!file)return;
+ if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){toast("Please choose a PDF file.");e.target.value="";return}
+ if(file.size>25*1024*1024){$("#book-status").textContent="This PDF is larger than the 25 MB browser-processing limit. Choose a smaller file.";e.target.value="";return}
+ if(!window.pdfjsLib){$("#book-status").textContent="PDF reader could not load. Check your connection and refresh.";return}
+ $("#book-file-name").textContent=file.name;$("#book-status").textContent="Opening PDF and checking its page count…";$("#book-workspace").hidden=true;
+ let pdf=null;
+ try{
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  let bytes=await file.arrayBuffer();pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  if(pdf.numPages>1200)throw Error("This PDF has "+pdf.numPages+" pages. Book Lab supports up to 1,200 pages per book.");
+  let pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+   let page=await pdf.getPage(i),content=await page.getTextContent(),text=content.items.map(x=>x.str).join(" ").replace(/\\s+/g," ").trim();
+   pages.push({number:i,text});page.cleanup();
+   if(i===1||i%20===0||i===pdf.numPages){$("#book-status").textContent="Extracting text: page "+i+" of "+pdf.numPages+"…";await new Promise(resolve=>setTimeout(resolve,0))}
+  }
+  await pdf.destroy();pdf=null;
+  let usable=pages.filter(p=>p.text.length>25);
+  if(!usable.length)throw Error("No selectable text was found. This PDF may be scanned images.");
+  let sections=[];for(let i=0;i<pages.length;i+=4)sections.push({pages:pages.slice(i,i+4)});
+  bookState={title:file.name.replace(/\\.pdf$/i,""),pages,sections,index:0};
+  $("#book-status").textContent="PDF extracted. "+pages.length+" pages ready. Move through one section at a time.";
+  renderBook();toast("Book ready to study.");
+ }catch(err){
+  if(pdf){try{await pdf.destroy()}catch(cleanupError){}}
+  $("#book-status").textContent=err.message||"Could not read this PDF.";
+  $("#book-workspace").hidden=true;
+ }
+});
 $("#book-next").onclick=()=>{if(bookState.index<bookState.sections.length-1){bookState.index++;renderBook()}};
 $("#book-prev").onclick=()=>{if(bookState.index>0){bookState.index--;renderBook()}};
 $("#book-ask").onclick=()=>{let q=$("#book-question").value.trim().toLowerCase();if(!q){toast("Enter a question first.");return}let terms=q.split(/[^a-z0-9]+/).filter(w=>w.length>2&&!["what","when","where","which","does","this","that","from","with","about","book","author"].includes(w));let hits=[];bookState.pages.forEach(p=>bookSentences(p.text).forEach(s=>{let low=s.toLowerCase(),score=terms.reduce((n,w)=>n+(low.includes(w)?1:0),0);if(score>0)hits.push({text:s,page:p.number,score})}));hits.sort((a,b)=>b.score-a.score);let top=hits.slice(0,4);$("#book-answer").innerHTML=top.length?"<b>Relevant passages from your PDF</b>"+top.map(h=>'<p>'+bookEsc(h.text)+'<br><small>SOURCE · PAGE '+h.page+'</small></p>').join(""):"I couldn't find a passage matching those terms. Try wording the question with key words used in the book."};

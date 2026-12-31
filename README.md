@@ -1,6 +1,6 @@
 # Lockin
 
-Lockin is a browser-based productivity and learning workspace with a daily planner, habit tracking, a chess learning area, PDF study tools and optional friend accountability.
+Lockin is a browser-based productivity and learning workspace with a daily planner, habit tracking, PDF study tools and optional friend accountability.
 
 **Live app:** https://pluvv.github.io/lockin/
 
@@ -12,7 +12,6 @@ Lockin is a browser-based productivity and learning workspace with a daily plann
 - **66-day habit tracker:** independent habit programme with progress history and local import/export.
 - **Friend Duel:** optional two-player invite rooms, shared progress and daily ratings. Rooms expire after seven days.
 - **Daily learning:** 10 curated science and history facts with visible links to named institutional sources. This is a small starter library, not an exhaustive or independently peer-reviewed reference database.
-- **Chess academy:** 100 legal historical positions, beginner foundations, opening practice, free play, full-game replay, square coordinates, legal-move hints and move explanations. The explanations are heuristic descriptions, not engine evaluations.
 - **PDF Book Lab:** extracts selectable PDF text in the browser and groups it into study sections. Scanned-image PDFs are not supported by the current version.
 
 ## Data, privacy and account backup

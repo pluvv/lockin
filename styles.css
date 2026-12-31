@@ -178,3 +178,40 @@
 
 /* Preserve the supplied dark orbital mark while making it legible at sidebar-icon size. */
 .brand-logo{object-fit:cover;object-position:center;filter:brightness(2.1) contrast(1.35);background:#030403;border:1px solid #89948b;padding:0;}
+
+
+/* Phone-first navigation and layout: keep every destination reachable without a clipped rail. */
+@media(max-width:760px){
+ .app-shell{display:block;min-height:100vh}
+ .sidebar{position:fixed;inset:auto 0 0 0;width:100%;height:76px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:rgba(16,23,18,.97);backdrop-filter:blur(14px);z-index:30;display:block;overflow:hidden}
+ .sidebar>.brand,.sidebar-bottom{display:none}
+ .sidebar nav{height:100%;display:flex;align-items:stretch;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 2px}
+ .sidebar nav::-webkit-scrollbar{display:none}
+ .sidebar nav .nav-link{flex:0 0 82px;min-width:82px;min-height:60px;padding:7px 4px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;border-radius:12px;font-size:19px;line-height:1}
+ .sidebar nav .nav-link span{display:block!important;font-size:9px;line-height:1.15;font-weight:600;white-space:normal}
+ .main{width:100%;max-width:none;margin:0;padding:18px 14px calc(100px + env(safe-area-inset-bottom))}
+ .topbar{gap:10px;margin-bottom:20px}
+ .topbar h1{font-size:clamp(22px,6vw,28px)}
+ .top-actions{flex-wrap:wrap;justify-content:flex-end}
+ .hero-grid,.bottom-grid,.chess-layout,.book-columns{grid-template-columns:minmax(0,1fr)}
+ .panel,.score-card,.challenge-card{min-width:0;padding:15px}
+ .chessboard{width:min(100%,calc(100vw - 58px));min-width:0;margin:12px auto}
+ .chess-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .chess-controls button{width:100%;min-width:0;white-space:normal;padding:12px 8px;font-size:12px;line-height:1.25}
+ .chess-replay-tools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chess-replay-tools>div>*{min-width:0;white-space:normal}
+ .chess-level-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chess-foundation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .book-upload,.book-overview{align-items:flex-start;flex-direction:column}
+ .book-progress{width:100%}
+ .duel-grid{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+ .section-heading,.card-top{gap:10px;flex-wrap:wrap}
+}
+@media(max-width:390px){
+ .main{padding-left:11px;padding-right:11px}
+ .sidebar nav .nav-link{flex-basis:76px;min-width:76px}
+ .chessboard{width:min(100%,calc(100vw - 48px))}
+ .chess-controls button{font-size:11px}
+ .chess-level-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}

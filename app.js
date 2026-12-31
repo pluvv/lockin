@@ -41,10 +41,53 @@ async function refreshSharedDailyRatings(){const api=window.LockinLiveDuel;if(!a
 $("#save-habit").onclick=()=>{data.habit=$("#habit-input").value.trim();data.why=$("#habit-why").value.trim();if(save())toast("Your commitment is saved.")};$("#mark-habit").onclick=()=>{if(!data.habit){toast("Choose a learning goal first.");return}if(!data.habitDays.includes(today())){data.habitDays.push(today());data.xp+=15;if(save())toast("Today’s discovery logged · +15 XP");else{data.habitDays.pop();data.xp-=15;render()}}else toast("Already checked in today.")};
 $("#save-profile").onclick=()=>{const previousProfile=data.profile;data.profile={name:$("#profile-name").value.trim()||"Player one",friend:$("#profile-friend").value.trim()||"Your friend",focus:$("#profile-focus").value,intention:$("#profile-intention").value};if(save())toast("Profile updated.");else data.profile=previousProfile};
 $("#export-btn").onclick=exportData;$("#share-export").onclick=exportData;$("#import-file").onchange=e=>importFriend(e.target.files[0]);$("#friend-import").onchange=e=>importFriend(e.target.files[0]);$("#assessment-import").onchange=e=>{let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let f=JSON.parse(reader.result);if(f.app!=="Lockin"||!Array.isArray(f.tasks)||typeof f.score!=="number")throw Error();data.assessmentTarget={name:f.name||"Friend"};$("#assessment-target-label").textContent="Ready to mark: "+data.assessmentTarget.name;$("#assessment-controls").hidden=false;toast("Snapshot ready for assessment.")}catch{toast("Choose a valid Lockin snapshot.")}};reader.readAsText(file)};$("#partner-review-import").onchange=e=>importFriend(e.target.files[0]);$("#partner-rating").oninput=e=>$("#partner-rating-value").textContent=e.target.value;$("#export-assessment").onclick=exportAssessment;$("#new-fact").onclick=nextFact;$("#learn-next").onclick=nextFact;$("#battle-import").onchange=async e=>{let files=Array.from(e.target.files||[]);let added=0;for(const file of files){try{let f=JSON.parse(await file.text());if(f.app!=="Lockin"||typeof f.score!=="number"||!Array.isArray(f.tasks))continue;let name=String(f.name||file.name.replace(/\.json$/i,"Friend")).slice(0,32);battlePlayers=battlePlayers.filter(p=>p.name.toLowerCase()!==name.toLowerCase());battlePlayers.push({name,score:Math.max(0,Math.min(100,Math.round(f.score))),done:Number(f.done)||0,total:Number(f.total)||f.tasks.length,source:file.name});added++}catch{}}renderBattle();$("#battle-status").textContent=added?added+" player snapshot(s) added. Share more files to grow the arena.":"No valid Lockin snapshots found. Ask players to export their progress first.";e.target.value=""};$("#battle-clear").onclick=()=>{battlePlayers=[];renderBattle();$("#battle-status").textContent="Round cleared. Add player snapshots to start again."};
-let chessLevels=[],chessLevelNumber=1,chessGame=null,chessSelected=null,chessSolved=false,chessHintUsed=false,chessPracticeMode=false,chessReplayMode=false,chessReplayPly=0;
+let chessLevels=[],chessLevelNumber=1,chessGame=null,chessSelected=null,chessSolved=false,chessHintUsed=false,chessPracticeMode=false,chessReplayMode=false,chessReplayPly=0,chessAcademyLesson=-1,chessAcademySolved=false;
 const chessGlyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const chessBands=[{min:1,max:20,label:"Levels 1–20 · Opening ideas"},{min:21,max:40,label:"Levels 21–40 · Development"},{min:41,max:60,label:"Levels 41–60 · Tactics"},{min:61,max:80,label:"Levels 61–80 · Combinations"},{min:81,max:100,label:"Levels 81–100 · Master positions"}];
-function pgnTag(chunk,name){const m=chunk.match(new RegExp('^\\['+name+'\\s+"([^"]*)"\\]','m'));return m?m[1]:""}
+
+const chessAcademyLessons=[
+ {title:"Move a pawn",stage:"Absolute beginner",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",from:"e2",to:"e4",hint:"Select the white pawn on e2. Pawns move straight forward, but capture diagonally.",why:"A pawn may move two squares from its starting rank if both squares are clear. e4 also fights for the centre."},
+ {title:"Develop a knight",stage:"Beginner foundations",fen:"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",from:"g1",to:"f3",hint:"Find the knight on g1. Knights move in an L-shape and can jump over pieces.",why:"Nf3 develops a piece, attacks the e5 pawn and helps control central squares."},
+ {title:"Develop a bishop",stage:"Opening understanding",fen:"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",from:"f1",to:"c4",hint:"The bishop travels diagonally. The e2 pawn has moved, opening the diagonal to c4.",why:"Bc4 develops the bishop and points toward the sensitive f7 square."},
+ {title:"Castle for king safety",stage:"King safety",fen:"r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",from:"e1",to:"g1",hint:"Move the king two squares toward the rook. This is kingside castling.",why:"Castling moves the king toward safety and brings the rook toward the centre. The squares between king and rook are clear, and the king is not in check."},
+ {title:"Spot the knight fork",stage:"Club-player tactics",fen:"4k3/7q/8/3N4/8/8/8/4K3 w - - 0 1",from:"d5",to:"f6",hint:"Look for a knight move that checks the black king and attacks the queen at the same time.",why:"Nf6+ is a fork: the knight checks the king on e8 and attacks the queen on h7. The opponent must answer the check first."},
+ {title:"Activate your king",stage:"Endgame technique",fen:"8/8/4k3/8/4K3/8/8/8 w - - 0 1",from:"e4",to:"d4",hint:"In an endgame, the king becomes an active piece. Move it toward the centre.",why:"Centralising the king improves its influence over key squares. In real endings, calculate opposition and pawn races before choosing a route."},
+ {title:"Rook activity",stage:"Advanced strategy",fen:"4k3/p7/8/8/8/8/8/R3K3 w - - 0 1",from:"a1",to:"a7",hint:"Rooks are strongest on open files and active ranks. Can the rook reach the seventh rank and take the pawn?",why:"Rxa7 wins the undefended pawn and activates the rook on the seventh rank. Always check for tactical replies before taking a pawn."},
+ {title:"Calculate a forcing move",stage:"Advanced calculation",fen:"4k3/8/8/3n4/4Q3/8/8/4K3 w - - 0 1",from:"e4",to:"d5",hint:"Start with forcing moves: checks and captures. The black knight on d5 is loose.",why:"Qxd5 wins the unprotected knight. Before every capture, calculate whether the opponent can recapture or create a stronger threat."}
+];
+function loadChessAcademyLesson(index){
+ const lesson=chessAcademyLessons[index];if(!lesson)return;
+ chessAcademyLesson=index;chessAcademySolved=false;chessPracticeMode=false;chessReplayMode=false;chessSolved=false;chessSelected=null;
+ chessGame=new Chess(lesson.fen);
+ $("#chess-academy-stage").textContent="LESSON "+(index+1)+" OF "+chessAcademyLessons.length+" · "+lesson.stage.toUpperCase();
+ $("#chess-academy-title").textContent=lesson.title;
+ $("#chess-academy-instruction").textContent="Your task: move "+lesson.from.toUpperCase()+" to "+lesson.to.toUpperCase()+". Select a piece to see its legal destinations.";
+ $("#chess-academy-why").textContent="After your move, the lesson will explain the idea.";
+ $("#chess-academy-hint").textContent=lesson.hint;
+ $("#chess-academy-next").disabled=true;
+ $("#chess-academy-next").textContent=index===chessAcademyLessons.length-1?"Finish lessons":"Next lesson →";
+ $("#chess-academy-next").hidden=false;
+ $("#chess-game-title").textContent=lesson.title+" · interactive lesson";
+ $("#chess-level-label").textContent="GUIDED BOARD LESSON";
+ $("#chess-focus").textContent=lesson.title;
+ $("#chess-explanation").textContent=lesson.hint;
+ $("#chess-why").textContent=lesson.why;
+ setChessMessage("Guided lesson: select "+lesson.from.toUpperCase()+", then choose "+lesson.to.toUpperCase()+".");
+ drawChessBoard();
+ $("#chessboard").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function completeChessAcademyMove(move){
+ const lesson=chessAcademyLessons[chessAcademyLesson];
+ if(move.from!==lesson.from||move.to!==lesson.to){setChessMessage("That move is legal, but it doesn't complete this lesson. Read the hint and try the highlighted destination.");return true;}
+ chessGame.move({from:move.from,to:move.to});
+ chessAcademySolved=true;chessSelected=null;
+ $("#chess-academy-instruction").textContent="Correct! "+lesson.why;
+ $("#chess-academy-why").textContent=lesson.why;
+ $("#chess-academy-next").disabled=false;
+ setChessMessage("Lesson complete. You made the teaching move correctly.");
+ drawChessBoard();return true;
+}
+\nfunction pgnTag(chunk,name){const m=chunk.match(new RegExp('^\\['+name+'\\s+"([^"]*)"\\]','m'));return m?m[1]:""}
 function buildChessLevels(pgn){
  const chunks=pgn.trim().split(/(?=^\[Event )/m),candidates=[];
  for(const chunk of chunks){
@@ -206,7 +249,7 @@ function finishChessMove(move){
  drawChessBoard();renderChessProgress();
 }
 function handleChessSquare(square){
- if(!chessGame||chessSolved||chessReplayMode)return;
+ if(!chessGame||chessSolved||chessReplayMode)return;\n if(chessAcademyLesson>=0){if(chessAcademySolved)return;const guidedPiece=chessGame.get(square);if(chessSelected){const guidedMove=chessGame.moves({square:chessSelected,verbose:true}).find(m=>m.to===square);if(guidedMove){completeChessAcademyMove(guidedMove);return}}if(guidedPiece&&guidedPiece.color===chessGame.turn()){chessSelected=square;drawChessBoard();setChessMessage("Selected "+square.toUpperCase()+". Choose the lesson destination "+chessAcademyLessons[chessAcademyLesson].to.toUpperCase()+".");return}chessSelected=null;drawChessBoard();setChessMessage("Select the piece named in the lesson hint.");return;}
  const piece=chessGame.get(square);
  if(chessSelected){
   const move=chessGame.moves({square:chessSelected,verbose:true}).find(m=>m.to===square);
@@ -231,7 +274,7 @@ async function initChessCourse(){
  $("#chess-replay-start").onclick=startChessReplay;
  $("#chess-replay-prev").onclick=()=>stepChessReplay(-1);
  $("#chess-replay-next").onclick=()=>stepChessReplay(1);
- $("#chess-replay-exit").onclick=()=>loadChessLevel(chessLevelNumber);
+ $("#chess-replay-exit").onclick=()=>loadChessLevel(chessLevelNumber);\n $("#chess-academy-start").onclick=()=>loadChessAcademyLesson(0);\n $("#chess-academy-hint-btn").onclick=()=>{if(chessAcademyLesson<0)return;$("#chess-academy-hint").hidden=false;setChessMessage(chessAcademyLessons[chessAcademyLesson].hint);};\n $("#chess-academy-next").onclick=()=>{if(chessAcademyLesson<0)return;if(chessAcademyLesson<chessAcademyLessons.length-1)loadChessAcademyLesson(chessAcademyLesson+1);else{chessAcademyLesson=-1;loadChessLevel(chessLevelNumber);$("#chess-academy-instruction").textContent="Guided lessons completed. Revisit any stage or continue with the 100 historical positions.";}};
  try{
   if(typeof Chess!=="function")throw Error("The chess rules engine did not load. Refresh the page and try again.");
   const response=await fetch("chess-games.pgn?v=1");

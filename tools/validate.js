@@ -143,3 +143,6 @@ console.log("Robustness validation passed: corrupted/legacy data normalization a
 
 if (!js.includes("after.in_check()") || js.includes("after.isCheck()")) throw new Error("Chess explanation must use the bundled chess-engine API for check detection");
 console.log("Chess engine API compatibility validation passed.");
+
+if (!html.includes("8 STAGES · 32 LESSONS") || !html.includes("Lucena and Philidor") || !html.includes("Analyse your own games") || !css.includes(".academy-lessons")) throw new Error("Complete chess academy curriculum or responsive lesson layout missing");
+console.log("Chess academy curriculum and responsive lesson layout validation passed.");

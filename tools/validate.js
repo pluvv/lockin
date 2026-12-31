@@ -150,3 +150,6 @@ console.log("Chess academy curriculum and responsive lesson layout validation pa
 if (!html.includes('id="chess-academy-start"') || !html.includes('id="chess-academy-next"') || !js.includes("function loadChessAcademyLesson") || !js.includes("function completeChessAcademyMove") || !js.includes("chessAcademyLessons.length")) throw new Error("Guided board lessons must load positions, validate learner moves and advance lesson progress");
 if (!js.includes("if(chessAcademyLesson>=0)") || !js.includes("lesson.why") || !css.includes(".academy-board-lesson")) throw new Error("Guided chess lessons must intercept board moves, explain concepts and have responsive lesson UI");
 console.log("Interactive chess board lesson validation passed.");
+
+if (html.includes('data-view="chess"') || !html.includes('id="view-chess" hidden aria-hidden="true"></section>') || !html.includes('https://lichess.org/learn') || !html.includes('id="view-learn"')) throw new Error("Chess Corner must be removed from navigation, Lichess learning link retained, and Daily Learning preserved");
+console.log("Chess Corner removal and Lichess learning link validation passed.");

@@ -12,7 +12,7 @@ Lockin is a browser-based productivity workspace with a daily planner, habit tra
 - **66-day habit tracker:** independent habit programme with progress history and local import/export.
 - **Friend Duel:** optional two-player invite rooms, shared progress and daily ratings. Rooms expire after seven days.
 - **Daily learning:** 10 curated science and history facts with visible links to named institutional sources. This is a small starter library, not an exhaustive or independently peer-reviewed reference database.
-- **PDF Book Lab:** extracts selectable PDF text in the browser and groups it into study sections. Scanned-image PDFs are not supported by the current version.
+- **PDF Book Lab:** stores the original PDF privately in browser IndexedDB, supports text-based PDFs up to 1,200 pages / 25 MB, and restores the book and progress after reload. A 4- or 5-page daily plan tracks completed sessions, reading streaks, page progress and recent history. Optional browser notifications can remind you when you reopen Lockin; notifications are not guaranteed while the browser is closed. Scanned-image PDFs are not supported by the current version.
 
 ## Data, privacy and account backup
 

@@ -83,4 +83,16 @@ if (!js.includes("pdf.numPages>1200") || !js.includes("page.cleanup()") || !js.i
 }
 if (!css.includes(":focus-visible") || !css.includes("@media(max-width:680px)")) throw new Error("Keyboard focus or mobile layout safeguards missing");
 console.log("Release validation passed: PDF entry point, embedded logo, legal pages, focus and mobile safeguards.");
+
+if (!html.includes('id="schedule-image"') || !html.includes('id="schedule-read"') || !html.includes('id="schedule-list"') || !html.includes("tesseract.js@5")) {
+  throw new Error("Screenshot timetable import UI or OCR library is missing");
+}
+if (!js.includes("function parseScheduleText") || !js.includes("Tesseract.recognize") || !js.includes("renderSchedule()") || !js.includes("data.schedule=entries.map")) {
+  throw new Error("Timetable OCR, review, save or schedule rendering is missing");
+}
+if (!js.includes("clean.schedule=Array.isArray(src.schedule)") || !js.includes('document.addEventListener("change",e=>{const input=e.target.closest("[data-schedule]")')) {
+  throw new Error("Saved schedule data or completion tracking is missing");
+}
+console.log("Schedule import validation passed: OCR upload, editable preview, persistence and completion tracking.");
+
 console.log("Lockin validation passed.");

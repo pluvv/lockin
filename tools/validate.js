@@ -77,6 +77,9 @@ if (!html.includes("data:image/webp;base64,") || !html.includes('class="brand-ma
   throw new Error("Embedded Lockin logo is missing");
 }
 if (!html.includes('id="book-file"') && !html.includes('accept="application/pdf"')) throw new Error("PDF Book Lab upload control is missing");
+if (!js.includes("pdf.numPages>1200") || !js.includes("page.cleanup()") || !js.includes("Extracting text: page ")) {
+  throw new Error("PDF Book Lab must support up to 1,200 pages with page cleanup and extraction progress");
+}
 if (!css.includes(":focus-visible") || !css.includes("@media(max-width:680px)")) throw new Error("Keyboard focus or mobile layout safeguards missing");
 console.log("Release validation passed: PDF entry point, embedded logo, legal pages, focus and mobile safeguards.");
 console.log("Lockin validation passed.");

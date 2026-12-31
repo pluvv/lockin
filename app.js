@@ -87,7 +87,8 @@ function completeChessAcademyMove(move){
  setChessMessage("Lesson complete. You made the teaching move correctly.");
  drawChessBoard();return true;
 }
-\nfunction pgnTag(chunk,name){const m=chunk.match(new RegExp('^\\['+name+'\\s+"([^"]*)"\\]','m'));return m?m[1]:""}
+
+function pgnTag(chunk,name){const m=chunk.match(new RegExp('^\\['+name+'\\s+"([^"]*)"\\]','m'));return m?m[1]:""}
 function buildChessLevels(pgn){
  const chunks=pgn.trim().split(/(?=^\[Event )/m),candidates=[];
  for(const chunk of chunks){

@@ -113,7 +113,7 @@ function explainChessMove(level){
  if(!parts.length)parts.push("The move improves the piece’s placement and supports the plan visible in this position.");
  const after=new Chess(level.fen);after.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
  const replies=after.moves().length;
- if(!after.isCheck()&&replies===0)parts.push("The opponent has no legal reply; the position is terminal.");
+ if(!after.in_check()&&replies===0)parts.push("The opponent has no legal reply; the position is terminal.");
  return parts.join(" ");
 }
 const chessOpenings={

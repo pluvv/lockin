@@ -18,7 +18,7 @@ Lockin is a browser-based productivity workspace with a daily planner, habit tra
 
 Lockin stores app data in the browser by default. Browser storage can be cleared by the user or browser, so export important data regularly.
 
-Optional email-code accounts use Supabase to back up planner tasks, profile, reflections, habit history and the 66-day tracker. Planner photos are intentionally kept on the device and are not uploaded. Cross-device sync requires the Supabase SQL setup below and a configured Supabase project.
+Optional email-code accounts use Supabase to back up planner tasks, profile, reflections, habit history and the 66-day tracker. Planner photos are intentionally kept on the device and are not uploaded. Cross-device sync requires the Supabase SQL setup below, a configured Supabase project, custom SMTP email delivery and OTP-enabled email templates.
 
 ### Supabase setup
 
@@ -26,7 +26,9 @@ Optional email-code accounts use Supabase to back up planner tasks, profile, ref
 2. Copy and run the complete, current [Supabase setup SQL](supabase/lockin-duel.sql).
 3. In **Authentication → Providers**, enable Email.
 4. In **Authentication → URL Configuration**, set the site URL to `https://pluvv.github.io/lockin/` and allow that URL if required.
-5. In Lockin, open **Profile & settings → Your Lockin account**, request an email code and verify it.
+5. **Configure email delivery before testing sign-in.** Supabase's built-in SMTP service is for testing and only delivers to addresses belonging to the project's organisation; it is also heavily rate-limited. Configure a custom SMTP provider in **Project Settings → Authentication → SMTP Settings** (for example Resend, Brevo or another SMTP provider). Verify the sender/domain with that provider.
+6. In **Authentication → Email Templates**, make sure both **Magic Link / OTP** and **Confirm signup** templates contain `{{ .Token }}` (for example, `<p>Your Lockin sign-in code is {{ .Token }}</p>`). Supabase chooses the Confirm signup template for new or unconfirmed users and the Magic Link / OTP template for confirmed users; leaving either template as a link-only template means the user may not receive a visible six-digit code.
+7. In Lockin, open **Profile & settings → Your Lockin account**, request an email code and verify it. Check the project's Auth logs and SMTP provider logs if delivery still fails.
 6. If a cloud backup already exists, choose whether to restore it or upload this device's data before syncing.
 
 The personal backup table uses row-level security to restrict each authenticated user to their own row. The browser contains only the Supabase publishable key; never place a Supabase secret or service-role key in client code. Keep a separate export of important data.

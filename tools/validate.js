@@ -69,6 +69,10 @@ for (const rpc of ["lockin_create_duel", "lockin_join_duel", "lockin_update_duel
 }
 if (!liveDuel.includes('searchParams.get("duel")')) throw new Error("Friend Duel invite-link handling missing");
 if (!duelSql.includes("This Duel room has expired")) throw new Error("Friend Duel expiry protection missing");
+if (!cloudSync.includes("startResendCooldown") || !cloudSync.includes("Supabase accepted the sign-in request") || !cloudSync.includes("{{ .Token }}")) {
+  throw new Error("Account sign-in must explain email delivery, OTP templates and resend cooldown");
+}
+console.log("Account sign-in validation passed: delivery diagnostics, OTP template guidance and resend cooldown.");
 console.log("Cloud and Friend Duel validation passed: client syntax, RLS, RPCs and invite links.");
 
 for (const page of ["privacy.html", "terms.html"]) if (!fs.existsSync(page)) throw new Error("Privacy or terms page missing: " + page);

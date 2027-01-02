@@ -379,3 +379,51 @@ footer{color:#777181}footer span{color:#d8bca5}.toast{background:#e5c6aa;color:#
 #overview-tasks .empty-state{grid-column:1/-1;background:rgba(34,33,48,.7);border-color:rgba(205,190,220,.16)}
 @media(max-width:1100px){#overview-tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#overview-tasks{grid-template-columns:1fr}#overview-tasks .task-item{min-height:94px}}
+
+/* Cozy life dashboard — layout and interactions modelled on the supplied reference video. */
+.welcome-copy h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,3.2vw,42px);line-height:1.08;font-weight:400;max-width:430px}
+.habit-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,270px);gap:12px;align-items:stretch}
+.daily-side-widgets{display:grid;grid-template-rows:1fr 1fr;gap:12px;min-width:0}
+.life-widget{min-width:0;padding:17px;border-radius:19px;border:1px solid rgba(211,192,205,.13);background:linear-gradient(145deg,#292b3b,#202230);box-shadow:0 12px 28px rgba(0,0,0,.13)}
+.widget-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.widget-heading h3{font:400 23px Georgia,serif;color:#f6e9e3;margin:5px 0 0}
+.widget-heading p{font-size:11px;color:#bcb4c0;margin:5px 0 0}
+.widget-count,.forest-xp{white-space:nowrap;border-radius:99px;padding:6px 9px;background:rgba(228,190,174,.11);color:#e9c8b6;font-size:10px}
+.water-glasses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0 10px}
+.water-glasses button{height:38px;border:1px solid rgba(169,197,212,.2);border-radius:9px;background:rgba(112,147,170,.12);color:#a9c9da;font-size:19px;cursor:pointer;transition:transform .15s,background .15s}
+.water-glasses button:hover{transform:translateY(-2px)}
+.water-glasses button.filled{background:linear-gradient(160deg,#8fc0d0,#557f9c);color:#172c3a;border-color:#a8d3dc}
+.widget-foot{font-size:10px;color:#b8b1bf;line-height:1.5;margin:10px 0 0}
+.mood-options{display:flex;justify-content:space-between;gap:5px;margin:18px 0 12px}
+.mood-options button{width:36px;height:36px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.055);font-size:21px;cursor:pointer;filter:saturate(.8);transition:.15s}
+.mood-options button:hover,.mood-options button.selected{background:rgba(222,181,178,.2);border-color:rgba(237,190,185,.42);transform:translateY(-2px)}
+.life-lower-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:12px;margin-top:14px}
+.forest-widget{background:linear-gradient(145deg,#344a45,#263b38);border-color:rgba(177,213,180,.16)}
+.forest-art{height:218px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.forest-art svg{height:100%;width:min(100%,340px);filter:drop-shadow(0 8px 9px rgba(10,24,20,.16))}
+.tree-leaves{transform-origin:160px 95px;animation:tree-sway 5s ease-in-out infinite alternate}
+@keyframes tree-sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.forest-progress{height:7px;background:rgba(10,30,23,.35);border-radius:9px;overflow:hidden}
+.forest-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#b6d9a2,#f1b9cb);border-radius:9px;transition:width .25s}
+.forest-foot{display:flex;justify-content:space-between;gap:10px;color:#d0e0d0;font-size:10px;margin-top:9px}
+.breathe-widget{background:linear-gradient(145deg,#344c4c,#26383e)}
+.breathing-stage{height:220px;display:grid;place-items:center}
+.breathing-orb{width:148px;height:148px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(circle at 35% 28%,#d4d9d0,#91aeb0 50%,#6d8c91);box-shadow:0 0 0 14px rgba(174,206,196,.08),0 0 55px rgba(178,215,203,.17);color:#203638;font:18px Georgia,serif;transition:transform 4s ease-in-out}
+.breathing-orb.inhale{transform:scale(1.28)}.breathing-orb.exhale{transform:scale(.78)}
+.breathing-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.breathing-actions .primary-btn{margin-left:auto}
+.breathe-duration.active{background:#e3e5dc;color:#243536}
+.consistency-grid{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:4px;overflow:hidden;margin:22px 0 12px}
+.consistency-grid i{display:block;border-radius:2px;background:#303343;border:1px solid rgba(255,255,255,.025)}
+.consistency-grid i.level-1{background:#496455}.consistency-grid i.level-2{background:#66896c}.consistency-grid i.level-3{background:#94b67d}.consistency-grid i.level-4{background:#d0d99a}
+.consistency-legend{display:flex;align-items:center;gap:4px;color:#aaa6b6;font-size:9px}.consistency-legend i{width:9px;height:9px;border-radius:2px;background:#303343}.consistency-legend i:nth-of-type(2){background:#496455}.consistency-legend i:nth-of-type(3){background:#66896c}.consistency-legend i:nth-of-type(4){background:#94b67d}.consistency-legend i:nth-of-type(5){background:#d0d99a}
+.vision-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
+.vision-card{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:10px;border:5px solid rgba(245,234,223,.8);box-shadow:0 5px 12px rgba(0,0,0,.18);color:#fff7ee}
+.vision-card span{font-size:9px;opacity:.7}.vision-card b{font:12px/1.2 Georgia,serif;text-shadow:0 1px 4px rgba(0,0,0,.2)}
+.vision-sun{background:radial-gradient(circle at 55% 38%,#ffe1b4 0 13%,transparent 14%),linear-gradient(180deg,#d59c9d,#8d7898 58%,#354c5d)}
+.vision-mountain{background:linear-gradient(160deg,#9eb9c1,#d9c2ad 45%,#667d83 46%,#405568 72%,#283748)}
+.vision-garden{background:radial-gradient(circle at 20% 72%,#e6b3c5 0 8%,transparent 9%),radial-gradient(circle at 70% 55%,#f3c8a7 0 8%,transparent 9%),linear-gradient(150deg,#4c7663,#263d42)}
+.vision-note-label{display:block;font-size:10px;color:#c9bdc6}.vision-note-label input{width:100%;margin-top:6px;font-size:11px}
+#vision-save{margin-top:8px;padding:8px 12px;font-size:10px}
+@media(max-width:980px){.habit-dashboard{grid-template-columns:1fr}.daily-side-widgets{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.life-lower-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.daily-side-widgets,.life-lower-grid{grid-template-columns:1fr}.forest-art{height:180px}.breathing-stage{height:185px}.consistency-grid{grid-auto-columns:8px;grid-template-rows:repeat(7,8px)}.vision-cards{max-width:420px}}
